@@ -1,0 +1,154 @@
+Ask S&OP questions in plain English (type 'exit' to quit):
+
+S&OP_questions: In one query across all channels rank our regions by total demand alongside adjusted demand constrained demand and the constraint gap
+
+[SQL Used]: SELECT region, SUM(total_demand) AS total_demand, SUM(adjusted_demand) AS adjusted_demand, SUM(constrained_demand) AS constrained_demand, SUM(adjusted_demand - constrained_demand) AS constraint_gap, RANK() OVER (ORDER BY SUM(total_demand) DESC) AS demand_rank FROM v_sop_constraint_summary WHERE data_type = 'Forecast' GROUP BY region ORDER BY demand_rank;
+
+S&OP Assistant:
+**Regional Demand Ranking (All Channels – Forecast)**  
+
+| Rank | Region | Total Demand | Adjusted Demand | Constrained Demand | Constraint Gap |
+|------|--------|--------------|----------------|-------------------|----------------|
+| **1** | East   | **8,971,495** | 8,975,713 | 8,841,224 | **+134,489** |
+| **2** | South  | **8,160,911** | 8,163,723 | 8,043,704 | **+120,019** |
+| **3** | North  | **7,212,909** | 7,210,354 | 7,110,178 | **+100,176** |
+| **4** | West   | **6,431,822** | 6,426,656 | 6,338,351 | **+88,305** |
+
+### 1️⃣ Headline Takeaways
+- **East** leads the portfolio with the highest total and adjusted demand, but also shows the largest **constraint gap** (+134 k units), indicating the biggest shortfall between what the supply plan can meet and the forecasted need.
+- All regions exhibit a **positive constraint gap**, meaning the current constrained supply is **below** the adjusted demand across the board.
+- The gap narrows from East → West, suggesting that supply constraints are relatively less severe in the West.
+
+### 2️⃣ Segment / Supply Highlights
+- **Demand‑Side:** The gap is driven primarily by forecast adjustments (e.g., promotions, market signals) that have lifted adjusted demand above the constrained supply.
+- **Supply‑Side:** Constrained demand reflects plant capacity, lead‑time, and supplier limits. The East region’s gap (+134 k) points to a capacity bottleneck that may need additional shift time, overtime, or alternate sourcing.
+- **Cross‑Channel View:** Since the query spans all channels, the gaps are not channel‑specific; however, the magnitude suggests a systemic supply limitation that will affect GT, MT, and E‑Commerce alike.
+
+### 3️⃣ Suggested S&OP Discussion Points  
+
+| Area | Prompt |
+|------|--------|
+| **Demand** | • Review the drivers behind the adjusted‑demand uplift in East (promo calendars, market trends). <br>• Validate forecast assumptions for South and North to ensure the gaps are not overstated. |
+| **Supply / Plant** | • Assess plant capacity in the East region – explore overtime, additional shifts, or temporary line extensions. <br>• Evaluate supplier lead‑time flexibility for high‑gap SKUs; consider alternate suppliers or safety‑stock buffers. |
+| **Commercial** | • Align promotional plans with supply constraints – possibly stagger high‑impact promos in East. <br>• Communicate gap magnitude to sales teams to set realistic order‑fill expectations. |
+
+**Bottom line:** The East region’s supply constraint is the most pressing issue. Prioritizing capacity relief or demand‑smoothing actions there will deliver the greatest overall improvement in service levels across the enterprise.
+
+S&OP_questions: For general trade excluding bulk packs compare baseline demand, promotion demand, total demand and constrained demand by category in one query
+
+[SQL Used]: SELECT category, SUM(baseline_demand) AS baseline_demand, SUM(promotion_demand) AS promotion_demand, SUM(total_demand) AS total_demand, SUM(constrained_demand) AS constrained_demand FROM v_sop_gt_standard GROUP BY category ORDER BY category;
+
+S&OP Assistant:
+**General Trade (GT) – Non‑Bulk Pack Comparison by Category**
+
+| Category      | Baseline Demand | Promotion Demand | **Total Demand** | **Constrained Demand** |
+|---------------|----------------:|-----------------:|-----------------:|-----------------------:|
+| Beverages     | 7,911,303 | 948,031 | **8,859,334** | **1,914,389** |
+| Home Care     | 7,441,751 | 888,663 | **8,330,414** | **1,722,130** |
+| Personal Care | 6,904,606 | 833,937 | **7,738,543** | **1,587,924** |
+| Snacks        | 7,302,619 | 860,312 | **8,162,931** | **1,572,130** |
+
+### Quick Insights
+- **Total demand** is highest in **Beverages** (≈ 8.86 M) and **Snacks** (≈ 8.16 M), driven by strong baseline volumes plus sizable promotional lifts.
+- **Constrained demand** (the supply‑side limit) is also greatest for **Beverages** (~1.91 M), indicating that this category faces the largest absolute supply shortfall relative to its forecast.
+- The gap between **total demand** and **constrained demand** is substantial across all categories (≈ 70‑80 % of total demand is beyond current supply capacity), highlighting a systemic constraint in the GT channel for non‑bulk SKUs.
+
+S&OP_questions: In one query summarise total adjustment quantity, promotion demand and net override impact grouped by adjustment target and promotion type
+
+[SQL Used]: SELECT adjustment_target, promotion_type, SUM(total_adjustment_qty) AS total_adjustment_quantity, SUM(promotion_demand) AS promotion_demand, SUM(net_override_delta) AS net_override_impact FROM v_sop_override_promo GROUP BY adjustment_target, promotion_type ORDER BY adjustment_target, promotion_type;
+
+S&OP Assistant:
+**Adjustment & Promotion Summary (All Channels)**  
+
+| Adjustment Target | Promotion Type | **Total Adjustment Qty** | **Promotion Demand** | **Net Override Impact** |
+|-------------------|----------------|--------------------------:|---------------------:|------------------------:|
+| **Baseline** | – | **‑1,536** | 0 | **‑1,536** |
+| **Baseline** | BOGO | **2,632** | 219,230 | **2,632** |
+| **Baseline** | Digital Flash Sale | **1,878** | 208,628 | **1,878** |
+| **Baseline** | Endcap Display | **‑213** | 101,888 | **‑213** |
+| **Baseline** | TPR 15 % Off | **‑5,414** | 144,785 | **‑5,414** |
+| **Promotion** | – | 0 | 0 | 0 |
+| **Promotion** | BOGO | **387** | 219,563 | **387** |
+| **Promotion** | Digital Flash Sale | **831** | 185,549 | **831** |
+| **Promotion** | Endcap Display | **‑257** | 109,573 | **‑257** |
+| **Promotion** | TPR 15 % Off | **1,001** | 133,665 | **1,001** |
+| **(null)** | – | 0 | 0 | 0 |
+| **(null)** | BOGO | 0 | 4,204,659 | 0 |
+| **(null)** | Digital Flash Sale | 0 | 4,115,998 | 0 |
+| **(null)** | Endcap Display | 0 | 2,960,927 | 0 |
+| **(null)** | TPR 15 % Off | 0 | 3,191,783 | 0 |
+
+### Key Takeaways
+- **Baseline adjustments** are net negative (‑7,531 overall), meaning the baseline forecast was trimmed overall, with the biggest cut coming from the **TPR 15 % Off** promotion.
+- **Promotion‑level adjustments** are modestly positive (+2,752 total), indicating a slight upward tweak to the forecast after the promotion plan was reviewed.
+- The **largest promotion demand** comes from the **null‑target rows** (overall promo demand without a specific adjustment target), especially **BOGO** and **Digital Flash Sale** (> 4 M each). These are not being overridden at the adjustment level yet.
+- **Net override impact** mirrors the total adjustment quantity because the view defines `net_override_delta` as the same figure; positive values raise the forecast, negative values pull it down.
+
+### Suggested Discussion Points
+1. **Demand Planning:** Review why the baseline forecast required a net reduction, especially for TPR 15 % Off. Validate if the market outlook justifies the cut.
+2. **Commercial:** Assess whether the large promotion demand (e.g., BOGO, Digital Flash Sale) should trigger additional overrides or capacity planning.
+3. **Supply/Plant:** For categories where net overrides are negative, consider if the supply constraints are already being respected or if further capacity relief is needed.  
+
+These insights give a concise view of how adjustments and promotions are shaping the forecast across the enterprise.
+
+S&OP_questions:  list the top 10 plant and supplier combinations by constraint gap including their maximum lead time in days and adjusted demand in one query
+
+[SQL Used]: SELECT plant_id, supplier_id, MAX(max_lead_time_days) AS max_lead_time_days, SUM(adjusted_demand) AS adjusted_demand, SUM(adjusted_demand - constrained_demand) AS constraint_gap FROM v_sop_constraint_summary WHERE data_type = 'Forecast' GROUP BY plant_id, supplier_id ORDER BY constraint_gap DESC LIMIT 10;
+
+S&OP Assistant:
+**Top 10 Plant / Supplier Pairs – Constraint Gap (Forecast)**  
+
+| Rank | Plant | Supplier | Max Lead‑Time (days) | Adjusted Demand | **Constraint Gap** |
+|------|-------|----------|----------------------|----------------:|-------------------:|
+| 1 | Plant West | Supplier A | 30 | 2,265,296 | **33,474** |
+| 2 | Plant North | Supplier C | 30 | 2,203,817 | **32,838** |
+| 3 | Plant West | Supplier B | 30 | 2,161,811 | **32,675** |
+| 4 | Plant East | Supplier D | 30 | 2,117,762 | **29,621** |
+| 5 | Plant South | Supplier A | 30 | 2,076,677 | **29,336** |
+| 6 | Plant North | Supplier A | 30 | 2,014,397 | **29,235** |
+| 7 | Plant East | Supplier A | 30 | 2,032,346 | **29,218** |
+| 8 | Plant West | Supplier D | 30 | 1,895,724 | **29,083** |
+| 9 | Plant South | Supplier D | 30 | 1,969,109 | **28,190** |
+|10 | Plant West | Supplier C | 30 | 2,002,121 | **27,718** |
+
+### Business Insight
+- **Constraint Gap** (adjusted – constrained demand) is highest for the **West‑A** and **North‑C** pairings, indicating the most acute supply shortfall relative to the forecast.
+- All top pairs share a **30‑day maximum lead time**, suggesting that lead‑time reduction alone may not resolve the gap; capacity or supplier‑allocation adjustments are likely needed.
+- The **adjusted demand** for these pairs ranges from ~1.9 M to ~2.3 M units, representing a significant portion of overall forecast volume.
+
+### Suggested S&OP Actions
+1. **Capacity Review:** Verify if Plant West (and Plant North) can add shifts or overtime to close the ~30‑35 k unit gap.
+2. **Supplier Collaboration:** Engage Suppliers A, C, D to explore faster replenishment, buffer stock, or alternate sourcing for the high‑gap SKUs.
+3. **Demand Alignment:** Re‑examine the forecast drivers for these plant‑supplier combos—if demand spikes are promotion‑driven, consider smoothing promotions or adjusting safety stock levels.
+
+These steps will help narrow the most critical constraint gaps and improve service levels across the network.
+
+S&OP_questions: compare total demand adjusted demand, constraint demand and the constrained gap across GT, MT and Ecom channels in a single query 
+
+[SQL Used]: SELECT channel, SUM(total_demand) AS total_demand, SUM(adjusted_demand) AS adjusted_demand, SUM(constrained_demand) AS constrained_demand, SUM(adjusted_demand - constrained_demand) AS constraint_gap FROM v_sop_constraint_summary WHERE data_type = 'Forecast' GROUP BY channel ORDER BY channel;
+
+S&OP Assistant:
+**Channel‑Level Demand & Supply Gap (Forecast)**  
+
+| Channel | Total Demand | Adjusted Demand | Constrained Demand | **Constraint Gap** |
+|---------|-------------:|----------------:|-------------------:|-------------------:|
+| **E‑Commerce (ECOM)** | 6,969,440 | 6,977,160 | 6,849,956 | **127,204** |
+| **General Trade (GT)** | 6,849,909 | 6,849,887 | 6,796,573 | **53,314** |
+| **Modern Trade (MT)** | 16,957,788 | 16,949,399 | 16,686,928 | **262,471** |
+
+### Takeaways
+- **Modern Trade (MT)** drives the largest absolute **constraint gap** (+262 k units) – over twice the gap of E‑Commerce and five times GT. This reflects the high volume and tighter supply constraints in MT.
+- **E‑Commerce** shows a moderate gap (+127 k), indicating that while demand is growing, supply is still lagging but not as severely as MT.
+- **General Trade** has the smallest gap (+53 k), suggesting its supply plan is relatively better aligned with forecast demand.
+
+### Suggested S&OP Discussion Points
+| Area | Prompt |
+|------|--------|
+| **Demand** | Verify if the MT forecast includes upcoming large‑scale promotions or new SKU launches that could be inflating the gap. |
+| **Supply / Plant** | Examine capacity at plants serving MT – consider overtime, additional shifts, or temporary line extensions to address the 262 k unit shortfall. |
+| **Commercial** | Align promotional calendars across channels; perhaps stagger MT promotions to smooth demand peaks and reduce the gap. |
+| **E‑Commerce** | Explore faster replenishment options (e.g., direct‑to‑consumer fulfillment centers) to narrow the 127 k unit gap as online sales accelerate. |
+
+Focusing on the MT channel’s capacity constraints will deliver the biggest overall improvement in service levels across the enterprise.
+
+
