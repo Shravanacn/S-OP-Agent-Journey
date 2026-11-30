@@ -1,0 +1,718 @@
+GROQ openai/gpt-oss-120b:
+Week 3 S&OP Assistant ready. Ask multiple questions or follow-ups in plain English.
+Commands: 'reset' to clear filters & focus | 'exit' to stop.
+
+Ask S&OP: Which option looks cleaner for fast-moving AX SKUs with tight dos_days: trimming promotional lift or shifting volume to a backup_plant_id / alternate supplier?
+
+[Active Slice -> Region: ALL | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: alternate_supplier]
+
+[Answered via: Groq]
+
+**1️⃣ Baseline forecast constraints (what the model sees today)**  
+
+| SKU | Plant | Backup Plant | Dos Days | Adjusted Demand | Constrained Demand | Constraint Gap | Revenue At Risk | Priority Score |
+|-----|-------|--------------|----------|----------------|-------------------|----------------|----------------|----------------|
+| **SKU_0057** | Plant_South | Plant_West | **43.0** | 8 967 | 8 750 | **217** | **101,935.75**|68.01||**SKU0081**|PlantSouth|PlantWest|**58.59**|10 112|9 863|**249**|**156,010.95** | 70.93 |
+| **SKU_0036** | Plant_North | Plant_East | **73.47** | 12 554 | 12 235 | **319** | **210,881.33**|85.0||**SKU0230**|PlantEast|PlantNorth|**76.18**|11 283|11 124|**159**|**82,091.70** | 56.84 |
+
+*All four are in the **AX** segmentation, are “fast‑moving” (high adjusted demand) and have **tight dos_days** (≤ 80 days).*
+
+---
+
+**2️⃣ Simulated scenario outcomes (what the “what‑if” engine tells us)**  
+
+| Scenario | Units Recovered (total) | Revenue Preserved (total) | Typical cost per SKU* |
+|----------|------------------------|---------------------------|-----------------------|
+| **Promo‑pullback (‑25 % lift)** | **2 687 units** | **1 419 480.90**|*Noexplicitcost–themodelassumesthepull‑backisademand‑sideleverwithnegligibledirectexpense.*||**Capacity‑shift(+15 %plantcapacity)**|**2 687 units**|**1 419 480.90** | Overtime / weekend / 3PL costs (see SKU rows) – e.g., SKU_0036 overtime $7 887.28, weekend $7 303.50, 3PL $8 471.84. |
+| **Alternate‑supplier switch** | – (gap still 2 687 units) – | – (gap still $1.42 M) – | **Alt‑switch cost** (unit‑cost delta + freight) + **Backup‑plant transfer**.  Example:  <br>• SKU_0057 – alt‑total‑switch $1 765.87, alt‑freight $1 571.73, plant‑transfer $2 110.76 → **≈ $5 448** total. <br>• SKU_0081 – alt‑total‑switch $2 026.28, alt‑freight $1 803.51, plant‑transfer $2 422.02 → **≈ $6 252** total. <br>• SKU_0036 – alt‑total‑switch $2 710.70, alt‑freight $2 385.08, plant‑transfer $3 156.19 → **≈ $8 252** total. |
+| **Backup‑plant capacity shift only** | – (gap still 2 687 units) – | – (gap still $1.42 M) – | Transfer‑cost‑for‑gap (e.g., SKU_0036 $3 156.19, SKU_0081 $2 422.02, SKU_0057 $2 110.76). |
+
+\*Costs are taken directly from the JSON fields **overtime_cost_for_gap**, **weekend_shift_cost_for_gap**, **third_party_3pl_cost_for_gap**, **alt_total_switch_cost_for_gap**, **alt_freight_cost_for_gap**, and **backup_plant_transfer_cost_for_gap**. No overtime‑hour data is available, so only the per‑unit cost figures are reported.
+
+---
+
+**3️⃣ Inventory & lifecycle signals (why the SKUs are “tight”)**  
+
+| SKU | Opening Stock | Closing Stock | Safety Stock | Weeks of Cover | Excess Qty | Slow‑moving Qty | Obsolete Qty | Lifecycle |
+|-----|---------------|--------------|--------------|----------------|------------|----------------|--------------|-----------|
+| SKU_0057 | 5 333 | 5 445 | 1 799 | **6.14** | 13 645 | 13 276 | 2 541 | **Active** |
+| SKU_0081 | 8 070 | 8 383 | 945 | **8.37** | 30 192 | 16 461 | 3 703 | **Relaunch** |
+| SKU_0036 | 12 221 | 12 725 | 912 | **10.50** | 52 167 | 25 953 | 5 641 | **Active** |
+| SKU_0230 | 8 191 | 8 445 | 1 539 | **10.88** | 31 897 | 19 363 | 3 863 | **Active** |
+
+*All four have **weeks‑of‑cover ≤ 11** and sizable excess/slow‑moving balances, confirming the need to free capacity quickly.*
+
+---
+
+### 4️⃣ Which option is “cleaner”?  
+
+| Consideration | **Promo‑pullback** | **Backup‑plant / Alternate‑supplier shift** |
+|---------------|-------------------|--------------------------------------------|
+| **Units recovered** | 2 687 (same as other options) | Same – the gap remains unless the shift is executed. |
+| **Direct cost** | **Zero** (model assumes no extra spend) | **$5 k‑$8 k per SKU** in switch‑plus‑transfer costs (see row 2). |
+| **Operational impact** | Simple demand‑side communication; no extra overtime, no extra logistics. | Requires moving production, possible overtime, 3PL or weekend shifts, and a supplier cost delta ( + 8‑8.5 /unit ). |
+| **Lead‑time risk** | None (promo reduction is immediate). | Alt‑supplier lead‑time delta ranges **+4.2 to +10.1 days** (or negative for some SKUs) – adds risk to service levels. |
+| **Fit for tight dos_days** | Immediate reduction of demand pressure, preserving the existing capacity envelope. | Adds extra handling and longer inbound/outbound times, which can worsen the already tight **dos_days**. |
+
+**Result:** For the fast‑moving AX SKUs with tight dos_days, **trimming the promotional lift (promo‑pullback)** is the cleaner, lower‑cost, lower‑risk lever. The alternate‑supplier/backup‑plant route recovers the same volume but incurs 5‑8 k of extra cost per SKU and introduces lead‑time and capacity‑management complexity.
+
+---
+
+## 5️⃣ Concrete, role‑specific actions  
+
+| Role | Action | KPI / Metric to Track |
+|------|--------|-----------------------|
+| **Demand / Commercial Planning** | • Apply the **25 % promo‑pullback** to the four AX SKUs (SKU_0057, SKU_0081, SKU_0036, SKU_0230) for the next planning horizon.<br>• Monitor **promo‑adjusted‑demand** vs. **adjusted‑demand** to confirm the 2 687‑unit gap is closed.<br>• Communicate the temporary lift reduction to sales‑force and trade partners. | • Promo‑adjusted‑demand (target ≤ original promo adjusted demand).<br>• Revenue‑preserved = $1.42 M (track actual sales). |
+| **Supply / Plant Operations** | • Keep the **current capacity plan** (no overtime, no weekend shift) for these plants (Plant_North, Plant_South, Plant_East).<br>• Validate that **plant utilization** stays within the current 75‑78 % range after demand reduction.<br>• De‑prioritize any backup‑plant transfers for these SKUs unless a future demand surge occurs. | • Plant utilization % (target ≤ 78 %).<br>• Overtime/3PL cost = 0(verify).||**Commercial/Trade**|•Re‑negotiatepromotionalcalendarswithkeyGTaccountstoreflectthe25 %pull‑back.<br>•Usethe**revenue‑preserved**figure(1.42 M) as a business case for the trade‑off.<br>• Flag any accounts that request the full lift and evaluate on a case‑by‑case basis (possible targeted “promo‑pull‑back” rather than blanket). | • Trade‑partner satisfaction score.<br>• Promo lift compliance (% of SKUs with reduced lift). |
+| **Supply‑Chain Finance** | • Record **zero incremental cost** for the promo‑pullback scenario.<br>• Capture the avoided cost of **alternate‑supplier switch** (average 6 kperSKU)asacost‑avoidancemetric.|•Cost‑avoidance = ∑(alt‑switch + transfer cost)≈**22 k** for the four SKUs. |
+| **Risk / Lead‑time Management** | • Keep the **current supplier (Supplier_D)** for all four SKUs; no lead‑time delta to manage.<br>• If capacity
+------------------------------------------------------------
+
+Ask S&OP: If we pull back promotions by 35% in West GT, how much demand pressure eases on high-utilization plants (plant_utilization_pct)?
+
+[Active Slice -> Region: West | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: alternate_supplier, plant_costs]
+
+[Answered via: Groq]
+
+**1️⃣  What the simulation tells us (baseline vs scenario)**  
+
+| Metric | Baseline (no pull‑back) | Simulated 35 % promo pull‑back* | Comments |
+|--------|------------------------|--------------------------------|----------|
+| **Total constraint gap** | 2 265 units (the amount the system cannot meet) | – | This is the *baseline* short‑fall that the model is trying to close. |
+| **Total revenue at risk** | 947 853.05|–|Samebaselinefigure–theamountofrevenuethatwouldbelostifthegapisnotclosed.||**Promo‑pull‑back–rawunits**|–|**5 525 units**(unitsremovedfromtheforecastbythepull‑back)|Thisisthetotalvolumethatwoulddisappearifpromotionswerecut.||**Promo‑pull‑back–unitsrecovered**|–|**2 254 units**(demandpressurethatactuallyeasesthegap)|The“eased‑pressure”numberthequestionisafter.||**Promo‑pull‑back–revenuepreserved**|–|**944 250.22** | Revenue that stays on the books because the pull‑back prevents a stock‑out. |
+| **Capacity‑shift – raw units** | – | **21 635.1 units** (extra capacity made available by a 15 % shift) | Not a promo action, but the model’s “what‑if” for adding capacity. |
+| **Capacity‑shift – units recovered** | – | **2 265 units** (the same gap that was identified) | Shows that a 15 % capacity lift would exactly cover the baseline gap. |
+| **Capacity‑shift – revenue recovered** | – | **$947 853.05** | Matches the baseline revenue‑at‑risk, confirming the capacity‑shift would fully protect revenue. |
+
+\*The payload only contains a **25 %** promo‑pull‑back simulation (`promo_pullback_pct: 0.25`).  A 35 % pull‑back scenario is **not present**, so any exact figure for a 35 % pull‑back is **unavailable**.  The numbers above are the only concrete results we can quote.
+
+---
+
+**2️⃣  How the pull‑back eases demand pressure on the *high‑utilisation* plants**
+
+The high‑utilisation plants in the West‑GT region (utilisation > 75 %):
+
+| Plant | SKU(s) shown | Plant utilisation % | Current constraint gap (units) |
+|-------|--------------|---------------------|--------------------------------|
+| **Plant_South** | SKU_0081, SKU_0174, SKU_0725 | **77.14 %** (all three SKUs) | 249 , 154 , 120  respectively |
+| **Plant_North** | SKU_0637, SKU_0008, SKU_0036 | **75.83 %** (all three SKUs) | 221 , 168 , 133  respectively |
+| **Plant_West** | SKU_0704 | **77.94 %** | 117  |
+| **Plant_East** | SKU_0493 | **78.25 %** | 169  |
+
+The **overall demand‑pressure relief** that the model records for the 25 % pull‑back is **2 254 units** (`promo_pullback_units_recovered`).  
+Because the simulation does not break this relief down by plant, we can only state:
+
+* **Estimated impact** – The 2 254 units will be spread across the high‑utilisation plants listed above, proportionally reducing their utilisation by a small fraction (typically < 1 %).  
+* **Exact %‑change per plant** – **Unavailable** (not supplied in the JSON).
+
+---
+
+**3️⃣  What the numbers mean for the three decision‑maker roles**
+
+| Role | Action | Why (numbers) | How to implement |
+|------|--------|---------------|------------------|
+| **Demand Planning** | **Trim promotional lift** (target ~35 % pull‑back) | The model shows a 25 % pull‑back frees **2 254 units**; a larger 35 % pull‑back would free *more* (exact figure unavailable). This directly cuts the constraint gap and protects **$944 250.22** of revenue. | • Re‑forecast the promo‑adjusted demand for each SKU (e.g., SKU_0081 promo‑adjusted demand drops from 1 117 to a lower figure). <br>• Update the demand plan in the S&OP master file and flag the high‑utilisation SKUs (Plant_South, Plant_North, Plant_West, Plant_East). |
+| **Supply / Plant Operations** | **Leverage the 15 % capacity shift** and **use backup‑plant transfers** | Capacity‑shift adds **21 635.1 units** of raw capacity, recovering **2 265 units** – exactly the baseline gap, preserving **947 853.05**revenue.Transfer‑costforthegapis**2 422.02** (Plant_South → Plant_West) or **$1 662.19** (Plant_North → Plant_East) etc. | • Activate the 15 % additional capacity at the primary plants (e.g., Plant_South, Plant_North). <br>• Schedule transfers from backup plants where `backup_plant_transfer_cost_for_gap` is lowest (e.g., $1 662.19 for Plant_North → Plant_East). <br>• Monitor overtime cost (`overtime_cost_for_gap` 5 643.59forSKU0081)–avoidovertimeifcapacityshiftsuffices.||**Commercial/TradeMarketing**|**Balancepromopull‑backvsrevenuerisk**|A25 %pull‑backsaves**944 250.22** but still leaves a gap; a 35 % pull‑back would likely save more, but the exact revenue at risk is **947 853.05**.|•Communicatethetrade‑offtothesalesteam:each%ofpromoreductionyieldsroughly**37 k–$45 k** of preserved revenue (≈ $944 k / 25 %). <br>• Prioritise SKUs with the highest *priority_score* (e.g., SKU_0081 = 89.57) for deeper promo cuts. <br>• Consider **alternate‑supplier switches** where `alt_total_switch_cost_for_gap` is modest (e.g., $2 026.28 for SKU_0081) to further protect margin. |
+
+---
+
+**4️⃣  Quick‑look at alternate‑supplier & plant‑cost levers (active focus areas)**  
+
+| SKU | Current plant utilisation % | Alternate supplier (ID) | Alt‑landed unit cost | Switch cost for gap | Lead‑time delta (days) | Overtime cost for gap |
+|-----|----------------------------|--------------------------|----------------------|---------------------|------------------------|-----------------------|
+| SKU_0081 | 77.14 % (Plant_South) | Supplier_D | $24.93 | $2 026.28 | +4.2 | $5 643.59 |
+| SKU_0637 | 75.83 % (Plant_North) | Supplier_D (same) | $26.81 | $1 877.95 | +10.1 | $5 464.22 |
+| SKU_0704 | 77.94 % (Plant_West) | Supplier_D | $27.45 | $950.24 | –11.3 (faster) | $3 053.70 |
+| SKU_0493 | 78.25 % (Plant_East) | Supplier_D | $26.00 | $1 385.59 | +11.3 | 4 061.92|*Take‑away*:Switchingto**Supplier D**adds**8 – 9**perunitcostbutthe**totalswitchcostforthegap**ismodest(under**2 100** for most SKUs). For plants where overtime cost for the gap exceeds $4 000 (e.g., SKU_0081), an alternate‑supplier switch can be a cheaper way to close the gap than paying overtime.
+
+---
+
+### TL;DR
+
+* The only concrete “demand‑pressure‑easing” number we have is **2 254 units** recovered from a **25 %** promo pull‑back (`promo_pullback_units_recovered`).  
+* A **35 %** pull‑back scenario is **not in the payload**, so the exact unit or %‑utilisation relief for that level is **unavailable**.  
+* High‑utilisation plants (Plant_South, Plant_North, Plant_West, Plant_East) will collectively feel this relief, but the precise utilisation drop per plant cannot be quantified from the data.  
+* To protect revenue and ease capacity stress, combine a deeper promo pull‑back (as far as commercial can tolerate) with the **15 % capacity shift** and **targeted backup‑plant transfers**; evaluate **alternate‑supplier switches** where overtime costs are high.  
+
+These actions are anchored to the numbers shown above and respect the data‑availability constraints of the JSON payload.
+------------------------------------------------------------
+
+Ask S&OP: Simulate a 25% promo pullback versus a 15% capacity increase on the top exceptions—how many gap units and how much revenue does each lever recover?
+
+[Active Slice -> Region: West | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: alternate_supplier, plant_costs]
+
+[Provider Status: Deterministic Fallback — LLM APIs unavailable or quota-limited]
+Question: Simulate a 25% promo pullback versus a 15% capacity increase on the top exceptions—how many gap units and how much revenue does each lever recover? [Active focus areas: alternate_supplier, plant_costs. Previous question: If we pull back promotions by 35% in West GT, how much demand pressure eases on high-utilization plants (plant_utilization_pct)?.]
+Summary -> Gap: 2265.0 | Revenue at Risk: 947853.05 | Pullback Preserved: 944250.22 | Capacity Recovered: 947853.05
+Top Exceptions:
+  1. SKU_0081 (Carbonated Drinks - 250ml) | Plant: Plant_South | Gap: 249.0 | Rev Risk: 156010.95 | Score: 89.57 | Alt Supplier: Supplier_D | Switch Cost: 2026.28
+  2. SKU_0637 (Surface Cleaners - 150ml) | Plant: Plant_North | Gap: 221.0 | Rev Risk: 105938.56 | Score: 68.66 | Alt Supplier: Supplier_D | Switch Cost: 1877.95
+  3. SKU_0008 (Iced Teas - 500ml) | Plant: Plant_North | Gap: 168.0 | Rev Risk: 94555.44 | Score: 58.61 | Alt Supplier: Supplier_D | Switch Cost: 1427.58
+  4. SKU_0704 (Air Fresheners - 150ml) | Plant: Plant_West | Gap: 117.0 | Rev Risk: 43740.45 | Score: 51.06 | Alt Supplier: Supplier_D | Switch Cost: 950.24
+  5. SKU_0174 (Juices - 250ml) | Plant: Plant_South | Gap: 154.0 | Rev Risk: 46574.22 | Score: 49.91 | Alt Supplier: Supplier_D | Switch Cost: 1253.2
+
+[Fallback reasons: gemini: GEMINI_API_KEY / GOOGLE_API_KEY not set. ; groq: Groq call failed: HTTP Error 429: Too Many Requests]
+
+GEMINI 3.5:
+Week 3 S&OP Assistant ready. Ask multiple questions or follow-ups in plain English.
+Commands: 'reset' to clear filters & focus | 'exit' to stop.
+
+Ask S&OP: Rank the top exceptions in General Trade by priority score and explain what drives each score across constraint gap, revenue at risk, lead time, and ABC/XYZ segmentation.
+
+[Active Slice -> Region: ALL | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: GENERAL]
+
+[Answered via: Gemini]
+
+### 1. Priority Ranking & Drivers of Top Exceptions in General Trade (GT)
+
+The top exceptions in the General Trade channel are ranked by **Priority Score**, driven by the interaction of **Constraint Gap**, **Revenue at Risk**, **SKU Lead Time**, and **ABC/XYZ Segmentation**:
+
+1. **SKU_0036 (Iced Teas - 150ml)** | **Priority Score: 85.0**
+   * **Drivers**: Highest revenue at risk (210,881.33)andlargestconstraintgap(319.0units)amongallGTexceptions.Combinedwithan**AX**(highvolume,lowvariability)ratingandashortleadtimeof7days,thisgapseverelyimpactskeyrevenuestreamsimmediately.2.**SKU0081(CarbonatedDrinks-250ml)**|**PriorityScore:70.93*****Drivers**:Secondhighestrevenueatrisk(156,010.95) and second largest constraint gap (249.0 units). It is an **AX** segment SKU in "Relaunch" lifecycle status with a 14-day lead time, compounding risk during launch window execution.
+3. **SKU_0057 (Carbonated Drinks - 250ml)** | **Priority Score: 68.01**
+   * **Drivers**: Constraint gap of 217.0 units and revenue at risk of $101,935.75 for an **AX** SKU. Long SKU lead time of 30 days limits fast replenishment from the primary supplier (`Supplier_A`).
+4. **SKU_0230 (Extruded Snacks - 150ml)** | **Priority Score: 56.84**
+   * **Drivers**: High-volume **AX** item with a 159.0 unit constraint gap, $82,091.70 revenue at risk, and a 30-day lead time from `Supplier_C`.
+5. **SKU_0637 (Surface Cleaners - 150ml)** | **Priority Score: 54.22**
+   * **Drivers**: Constraint gap of 221.0 units and $105,938.56 revenue at risk. Despite a short 7-day lead time and **AX** profile, existing plant constraints create supply exposure.
+6. **SKU_0653 (Surface Cleaners - 500ml)** | **Priority Score: 52.06**
+   * **Drivers**: Constraint gap of 154.0 units and revenue at risk of $57,475.88. Rated **AY** (moderate demand variability) in "Relaunch" status with a 30-day lead time.
+7. **SKU_0003 (Energy Drinks - 150ml)** | **Priority Score: 51.49**
+   * **Drivers**: **AZ** segmentation (high volume, high demand variability) with a constraint gap of 203.0 units, $76,790.84 revenue at risk, and a 14-day lead time.
+8. **SKU_0618 (Laundry Detergents - 150ml)** | **Priority Score: 50.35**
+   * **Drivers**: **AY** segmentation in "Relaunch" status with a constraint gap of 166.0 units, $100,051.52 revenue at risk, and a 14-day lead time.
+
+---
+
+### 2. Baseline Forecast Constraints vs. Simulation & Scenario Options
+
+#### A. Overall Simulation Summary
+* **Total Baseline Constraint Gap**: 2,687.0 units
+* **Total Revenue at Risk**: 1,419,480.90***PromoPullbackScenario(25%/0.25)**:Rawreductionof5,731.5units;fullyrecovers**2,687.0units**andpreserves**1,419,480.90** in revenue.
+* **Capacity Shift Scenario (15% / 0.15)**: Raw capacity addition of 20,553.9 units; fully recovers **2,687.0 units** and recovers **1,419,480.90**inrevenue.####B.BaselineDemand&ConstraintGapsperSKU***SKU0036**:AdjustedDemand:12,554|ConstrainedDemand:12,235.0|**Gap:319.0units**|RevenueatRisk:**210,881.33**
+* **SKU_0081**: Adjusted Demand: 10,112 | Constrained Demand: 9,863.0 | **Gap: 249.0 units** | Revenue at Risk: **156,010.95*****SKU0057**:AdjustedDemand:8,967|ConstrainedDemand:8,750.0|**Gap:217.0units**|RevenueatRisk:**101,935.75**
+* **SKU_0230**: Adjusted Demand: 11,283 | Constrained Demand: 11,124.0 | **Gap: 159.0 units** | Revenue at Risk: **82,091.70*****SKU0637**:AdjustedDemand:14,466|ConstrainedDemand:14,245.0|**Gap:221.0units**|RevenueatRisk:**105,938.56**
+* **SKU_0653**: Adjusted Demand: 10,764 | Constrained Demand: 10,610.0 | **Gap: 154.0 units** | Revenue at Risk: **57,475.88*****SKU0003**:AdjustedDemand:12,656|ConstrainedDemand:12,453.0|**Gap:203.0units**|RevenueatRisk:**76,790.84**
+* **SKU_0618**: Adjusted Demand: 8,935 | Constrained Demand: 8,769.0 | **Gap: 166.0 units** | Revenue at Risk: **$100,051.52**
+
+#### C. Plant Cost & Fulfillment Options to Resolve Gaps
+*(Note: Hourly overtime rates and total overtime hours are **unavailable** in the JSON payload, as only unit costs and total gap costs are provided).*
+
+| SKU ID | Primary Plant (Util %) | Backup Plant | Overtime Cost for Gap | Weekend Shift Cost for Gap | 3PL Cost for Gap | Backup Transfer Cost for Gap |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **SKU_0036** | Plant_North (75.83%) | Plant_East | $7,887.28 | $7,303.50 | 8,471.84|**3,156.19** |
+| **SKU_0081** | Plant_South (77.14%) | Plant_West | $5,643.59 | $5,224.64 | 6,061.28|**2,422.02** |
+| **SKU_0057** | Plant_South (77.14%) | Plant_West | $4,918.30 | $4,553.20 | 5,282.32|**2,110.76** |
+| **SKU_0230** | Plant_East (78.25%) | Plant_North | $3,821.56 | $3,538.94 | 4,105.38|**1,547.55** |
+| **SKU_0637** | Plant_North (75.83%) | Plant_East | $5,464.22 | $5,059.80 | 5,869.21|**2,186.57** |
+| **SKU_0653** | Plant_South (77.14%) | Plant_West | $3,490.41 | $3,231.30 | 3,748.74|**1,497.96** |
+| **SKU_0003** | Plant_South (77.14%) | Plant_West | $4,601.00 | $4,259.45 | 4,941.53|**1,974.58** |
+| **SKU_0618** | Plant_South (77.14%) | Plant_West | $3,762.39 | $3,483.10 | 4,040.85|**1,614.68** |
+
+#### D. Alternate Supplier Switch & Freight Costs
+* **SKU_0036**: Primary `Supplier_D` | Alt `Supplier_D` | Alt Landed Cost: 26.81/unit|AltFreightCostforGap:**2,385.08** | Total Switch Cost: **$2,710.70** | Lead Time Delta: +10.1 days
+* **SKU_0081**: Primary `Supplier_B` | Alt `Supplier_D` | Alt Landed Cost: 24.93/unit|AltFreightCostforGap:**1,803.51** | Total Switch Cost: **$2,026.28** | Lead Time Delta: +4.2 days
+* **SKU_0057**: Primary `Supplier_A` | Alt `Supplier_D` | Alt Landed Cost: 24.93/unit|AltFreightCostforGap:**1,571.73** | Total Switch Cost: **$1,765.87** | Lead Time Delta: **-11.8 days** (Faster)
+* **SKU_0230**: Primary `Supplier_C` | Alt `Supplier_D` | Alt Landed Cost: 26.00/unit|AltFreightCostforGap:**1,201.74** | Total Switch Cost: **$1,303.60** | Lead Time Delta: **-11.7 days** (Faster)
+* **SKU_0637**: Primary `Supplier_D` | Alt `Supplier_D` | Alt Landed Cost: 26.81/unit|AltFreightCostforGap:**1,652.36** | Total Switch Cost: **$1,877.95** | Lead Time Delta: +10.1 days
+* **SKU_0653**: Primary `Supplier_B` | Alt `Supplier_D` | Alt Landed Cost: 24.93/unit|AltFreightCostforGap:**1,115.42** | Total Switch Cost: **$1,253.20** | Lead Time Delta: **-11.8 days** (Faster)
+* **SKU_0003**: Primary `Supplier_D` | Alt `Supplier_D` | Alt Landed Cost: 24.93/unit|AltFreightCostforGap:**1,470.33** | Total Switch Cost: **$1,651.95** | Lead Time Delta: +4.2 days
+* **SKU_0618**: Primary `Supplier_D` | Alt `Supplier_D` | Alt Landed Cost: 24.93/unit|AltFreightCostforGap:**1,202.34** | Total Switch Cost: **1,350.85**|LeadTimeDelta:+4.2days####E.Inventory&LifecycleRiskMetrics***SKU0036**:Status:Active|Predecessor:NONE|CannibalizationFactor:0.0|Opening:12,221.93|Closing:12,725.47|SafetyStock:911.73|DOS:73.47days|WeeksCover:10.50|Excess:52,167|SlowMoving:25,953|Obsolete:5,641(2,080,513.62)
+* **SKU_0081**: Status: Relaunch | Predecessor: `SKU_0080` | Cannibalization Factor: 0.225 | Opening: 8,070.33 | Closing: 8,383.63 | Safety Stock: 944.63 | DOS: 58.59 days | Weeks Cover: 8.37 | Excess: 30,192 | Slow Moving: 16,461 | Obsolete: 3,703 (1,538,744.62)***SKU0057**:Status:Active|Predecessor:NONE|CannibalizationFactor:0.0|Opening:5,333.17|Closing:5,445.33|SafetyStock:1,798.90|DOS:43.00days|WeeksCover:6.14|Excess:13,645|SlowMoving:13,276|Obsolete:2,541(890,950.83)
+* **SKU_0230**: Status: Active | Predecessor: NONE | Cannibalization Factor: 0.0 | Opening: 8,191.37 | Closing: 8,445.00 | Safety Stock: 1,538.93 | DOS: 76.18 days | Weeks Cover: 10.88 | Excess: 31,897 | Slow Moving: 19,363 | Obsolete: 3,863 (1,231,524.40)***SKU0637**:Status:Active|Predecessor:NONE|CannibalizationFactor:0.0|Opening:11,990.07|Closing:12,320.43|SafetyStock:846.73|DOS:75.69days|WeeksCover:10.81|Excess:48,216|SlowMoving:28,156|Obsolete:5,345(1,372,596.00)
+* **SKU_0653**: Status: Relaunch | Predecessor: `SKU_0652` | Cannibalization Factor: 0.318 | Opening: 11,007.47 | Closing: 11,278.83 | Safety Stock: 2,000.33 | DOS: 79.78 days | Weeks Cover: 11.40 | Excess: 46,586 | Slow Moving: 26,376 | Obsolete: 4,298 (1,198,239.42)***SKU0003**:Status:Active|Predecessor:NONE|CannibalizationFactor:0.0|Opening:8,450.23|Closing:8,751.50|SafetyStock:1,084.93|DOS:54.35days|WeeksCover:7.76|Excess:29,179|SlowMoving:19,482|Obsolete:3,590(881,883.50)
+* **SKU_0618**: Status: Relaunch | Predecessor: `SKU_0617` | Cannibalization Factor: 0.318 | Opening: 10,110.10 | Closing: 10,262.87 | Safety Stock: 1,217.27 | DOS: 55.18 days | Weeks Cover: 7.88 | Excess: 37,458 | Slow Moving: 26,036 | Obsolete: 3,651 ($1,161,602.16)
+
+---
+
+### 3. Role-Specific Action Recommendations
+
+#### Demand Planning Actions
+* **Prioritize AX Segment Fulfillment**: Allocate inventory to top-ranked AX items (**SKU_0036** and **SKU_0081**) to protect $366,892.28 in combined revenue at risk.
+* **Incorporate Relaunch Cannibalization**: Adjust baseline demand models for Relaunch SKUs taking into account cannibalization factors:
+  * **SKU_0081** (Cannibalization factor: 0.225 vs `SKU_0080`)
+  * **SKU_0653** (Cannibalization factor: 0.318 vs `SKU_0652`)
+  * **SKU_0618** (Cannibalization factor: 0.318 vs `SKU_0617`)
+* **Manage Obsolete Stock & Coverage**: Address high days of supply (DOS) and obsolete valuation across GT, specifically **SKU_0036** (73.47 DOS, $2,080,513.62 obsolete value) and **SKU_0637** (75.69 DOS, 1,372,596.00obsoletevalue),bywritingoffobsoleteunitsratherthanholdingsafetystockabovetargetlevels.####Supply/PlantOperationsActions***ExecuteBackupPlantTransfersoverOvertime/3PL**:ForeveryexceptionSKU,backupplanttransfersprovidethelowestcostoptiontoclosethegap:***SKU0036**:Transferfrom`PlantEast`to`PlantNorth`at**3,156.19** (saves $4,731.09 vs. overtime at 7,887.28).***SKU0081**:Transferfrom`PlantWest`to`PlantSouth`at**2,422.02** (saves $3,221.57 vs. overtime at 5,643.59).***SKU0057**:Transferfrom`PlantWest`to`PlantSouth`at**2,110.76** (saves $2,807.54 vs. overtime at $4,918.30).
+* **Leverage Faster Alternate Suppliers**: Switch to `Supplier_D` for **SKU_0057**, **SKU_0230**, and **SKU_0653**, as `Supplier_D` reduces supply lead time by **11.7 to 11.8 days** compared to primary suppliers (`Supplier_A`, `Supplier_C`, and `Supplier_B`). Total switch costs for these three gaps are $1,765.87, $1,303.60, and 1,253.20respectively.####Commercial/SalesActions***ExecuteTargetedPromoPullbacks**:Approvea25%promopullback(reducingrawpromodemandby5,731.5unitsacrossGT).Thiseliminatestheentire2,687.0unitconstraintgapandpreserves**1,419,480.90** in revenue without incurring premium operational costs.
+* **Protect Top AX Revenue Lines**: If promotional pullbacks are restricted in General Trade, prioritize full order fulfillment for **SKU_0036** (promo-adjusted demand: 2,503 units) and **SKU_0637** (promo-adjusted demand: 2,425 units) to safeguard key customer accounts.
+------------------------------------------------------------
+
+Ask S&OP: Are any top-ranked exceptions in a phase-in/phase-out lifecycle_status (predecessor_sku_id / successor_sku_id or cannibalization_factor) where blind capacity expansion could create excess or obsolete stock?
+
+[Active Slice -> Region: ALL | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: inventory_dos, lifecycle]
+
+[Answered via: Gemini]
+
+### Executive Summary: Relaunch / Phase-In Assessment
+
+**Yes, three of the top-ranked exceptions are in a "Relaunch" phase-in/phase-out lifecycle status.** Blindly expanding capacity for these SKUs poses a severe risk of exacerbating excess and obsolete stock, as all three already hold significant excess inventory and active cannibalization factors from predecessor SKUs:
+
+1. **`SKU_0081`** (Carbonated Drinks - 250ml)
+   * **Lifecycle Status**: Relaunch | **Predecessor SKU**: `SKU_0080` | **Successor SKU**: NONE | **Cannibalization Factor**: `0.225`
+2. **`SKU_0653`** (Surface Cleaners - 500ml)
+   * **Lifecycle Status**: Relaunch | **Predecessor SKU**: `SKU_0652` | **Successor SKU**: NONE | **Cannibalization Factor**: `0.318`
+3. **`SKU_0618`** (Laundry Detergents - 150ml)
+   * **Lifecycle Status**: Relaunch | **Predecessor SKU**: `SKU_0617` | **Successor SKU**: NONE | **Cannibalization Factor**: `0.318`
+
+---
+
+### Section 1: Baseline Forecast Constraints
+
+#### Aggregated Baseline Constraints (General Trade Channel)
+* **Total Constraint Gap**: `2,687.0` units
+* **Total Revenue at Risk**: `1,419,480.90`####IndividualBaselineConstraintsforRelaunchSKUs***`SKU0081`**(PlantID:`PlantSouth`,PriorityScore:`70.93`)*AdjustedDemand:`10,112`units|ConstrainedDemand:`9,863.0`units*ConstraintGap:`249.0`units|RevenueatRisk:`156,010.95`
+* **`SKU_0653`** (Plant ID: `Plant_South`, Priority Score: `52.06`)
+  * Adjusted Demand: `10,764` units | Constrained Demand: `10,610.0` units
+  * Constraint Gap: `154.0` units | Revenue at Risk: `57,475.88`***`SKU0618`**(PlantID:`PlantSouth`,PriorityScore:`50.35`)*AdjustedDemand:`8,935`units|ConstrainedDemand:`8,769.0`units*ConstraintGap:`166.0`units|RevenueatRisk:`100,051.52`
+
+---
+
+### Section 2: Simulated Scenario Outcomes & Operational/Financial Metrics
+
+#### 1. Simulation Summary (Promo Pullback vs. Capacity Shift)
+* **Promo Pullback (`25.0%` / `0.25`)**:
+  * Raw Promo Units Reduced: `5,731.5` units
+  * Constraint Units Recovered: `2,687.0` units
+  * Revenue Preserved: `1,419,480.90`***CapacityShift(`15.0%`/`0.15`)**:*RawCapacityAdded:`20,553.9`units*ConstraintUnitsRecovered:`2,687.0`units*RevenueRecovered:`1,419,480.90`
+
+#### 2. Inventory & Lifecycle Health Metrics
+* **`SKU_0081`**:
+  * Opening Stock: `8,070.33` units | Closing Stock: `8,383.63` units | Safety Stock: `944.63` units
+  * Days of Supply (DOS): `58.59` days | Weeks of Cover: `8.37`
+  * Inventory Distribution: Excess Qty: `30,192` units | Slow Moving Qty: `16,461` units | Obsolete Qty: `3,703` units
+  * Obsolete Value: `1,538,744.62`***`SKU0653`**:*OpeningStock:`11,007.47`units|ClosingStock:`11,278.83`units|SafetyStock:`2,000.33`units*DaysofSupply(DOS):`79.78`days|WeeksofCover:`11.40`*InventoryDistribution:ExcessQty:`46,586`units|SlowMovingQty:`26,376`units|ObsoleteQty:`4,298`units*ObsoleteValue:`1,198,239.42`
+* **`SKU_0618`**:
+  * Opening Stock: `10,110.10` units | Closing Stock: `10,262.87` units | Safety Stock: `1,217.27` units
+  * Days of Supply (DOS): `55.18` days | Weeks of Cover: `7.88`
+  * Inventory Distribution: Excess Qty: `37,458` units | Slow Moving Qty: `26,036` units | Obsolete Qty: `3,651` units
+  * Obsolete Value: `1,161,602.16`####3.PlantExpansionOptionCosts(Primary:`PlantSouth`,Utilization:`77.14%`,Backup:`PlantWest`)***`SKU0081`**(Gap:`249.0`units):*OvertimeCostperUnit:`22.665` | Overtime Cost for Gap: `5,643.59`*WeekendShiftCostperUnit:`20.9825` | Weekend Shift Cost for Gap: `5,224.64`*3PLCostperUnit:`24.3425` | 3PL Cost for Gap: `6,061.28`*BackupTransferCostperUnit:`9.727` | Backup Transfer Cost for Gap: `2,422.02`***`SKU0653`**(Gap:`154.0`units):*OvertimeCostperUnit:`22.665` | Overtime Cost for Gap: `3,490.41`*WeekendShiftCostperUnit:`20.9825` | Weekend Shift Cost for Gap: `3,231.30`*3PLCostperUnit:`24.3425` | 3PL Cost for Gap: `3,748.74`*BackupTransferCostperUnit:`9.727` | Backup Transfer Cost for Gap: `1,497.96`***`SKU0618`**(Gap:`166.0`units):*OvertimeCostperUnit:`22.665` | Overtime Cost for Gap: `3,762.39`*WeekendShiftCostperUnit:`20.9825` | Weekend Shift Cost for Gap: `3,483.10`*3PLCostperUnit:`24.3425` | 3PL Cost for Gap: `4,040.85`*BackupTransferCostperUnit:`9.727` | Backup Transfer Cost for Gap: `1,614.68`*(Note:Exacthourlyovertimeratesandhoursareunavailableinthepayloadschema;only`overtimecostperunit`and`overtimecostforgap`exist).*####4.AlternateSupplierSwitch&FreightCosts***`SKU0081`**(PrimarySupplier:`SupplierB`,LeadTime:`14`days):*AltSupplier:`SupplierD`|AltUnitCost:`17.68217` | Alt Transport Cost/Unit: `7.243`|AltLandedCost:`24.93`
+  * Alt Unit Cost Delta: `8.14`|AltLeadTimeDelta:`+4.2`days*AltFreightCostforGap:`1,803.51` | Alt Total Switch Cost for Gap: `2,026.28`***`SKU0653`**(PrimarySupplier:`SupplierB`,LeadTime:`30`days):*AltSupplier:`SupplierD`|AltUnitCost:`17.68217` | Alt Transport Cost/Unit: `7.243`|AltLandedCost:`24.93`
+  * Alt Unit Cost Delta: `8.14`|AltLeadTimeDelta:`-11.8`days*AltFreightCostforGap:`1,115.42` | Alt Total Switch Cost for Gap: `1,253.20`***`SKU0618`**(PrimarySupplier:`SupplierD`,LeadTime:`14`days):*AltSupplier:`SupplierD`|AltUnitCost:`17.68217` | Alt Transport Cost/Unit: `7.243`|AltLandedCost:`24.93`
+  * Alt Unit Cost Delta: `8.14`|AltLeadTimeDelta:`+4.2`days*AltFreightCostforGap:`1,202.34` | Alt Total Switch Cost for Gap: `1,350.85`---###Section3:ConcreteRole-SpecificRecommendations####1.DemandPlanner***De-riskDemand&FactorCannibalization**:Reducegrossbaselineforecastsfor`SKU0081`,`SKU0653`,and`SKU0618`byaccountingforcannibalizationfrompredecessorSKUs(`SKU0080`at`0.225`,`SKU0652`at`0.318`,and`SKU0617`at`0.318`).***CapPromotionalGrowth**:Aligndemandtopromo-adjustedlevels(`SKU0081`:`1,117`units,`SKU0653`:`1,410`units,`SKU0618`:`908`units)toavoidinflatingDOSbeyondcurrentlevels(`79.78`daysfor`SKU0653`,`58.59`daysfor`SKU0081`,`55.18`daysfor`SKU0618`).####2.Supply/PlantPlanner***HaltOvertimeandCapacityExpansion**:Donottriggerpremiumcapacityadditions(overtimeat`22.665`/unit or weekend shifts at `20.9825`/unit)at`PlantSouth`.Existingexcessinventoryalreadystandsat`30,192`units(`SKU0081`),`46,586`units(`SKU0653`),and`37,458`units(`SKU0618`).***UtilizeStockTransfersifNeeded**:Ifconstraintgapsmustbefulfilled,utilizeinter-planttransfersfrombackupplant`PlantWest`at`9.727`/unit (total transfer costs: `2,422.02`for`SKU0081`,`1,497.96` for `SKU_0653`, `1,614.68`for`SKU0618`)insteadofinitiatingnewmanufacturing.####3.Commercial/SalesLead***ExecutePromoPullback**:Executethesimulated`25%`promopullback.Acrosstheportfolio,thisrecoversthefull`2,687.0`unitconstraintgapandpreserves`1,419,480.90` in revenue without producing additional units.
+* **Predecessor Stock Depletion**: Focus commercial campaigns on depleting predecessor SKUs (`SKU_0080`, `SKU_0652`, `SKU_0617`) to mitigate the combined `3,898,586.20`obsoleteinventoryvalueacrossthesethreerelaunchitems(`1,538,744.62` + `1,198,239.42`+`1,161,602.16`).
+------------------------------------------------------------
+
+Ask S&OP: Which items should Commercial protect on promotional volume versus pull back first, given revenue_at_risk and dos_days?
+
+[Active Slice -> Region: ALL | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: inventory_dos, lifecycle]
+
+[Answered via: Gemini]
+
+### 1. Direct Recommendation: Promotional Protection vs. Pullback
+
+Based on `revenue_at_risk`, `dos_days`, and lifecycle risks across the **General Trade (GT)** channel, Commercial must prioritize promotional allocations as follows:
+
+*   **Protect Promotional Volume First:**
+    *   **SKU_0036** (*Iced Teas - 150ml*): Highest revenue protection priority with **210,881.33**`revenueatrisk`,abaseline`constraintgap`of**319.0units**,`dosdays`of**73.47days**,andan**Active**lifecyclestatus.***SKU0081**(*CarbonatedDrinks-250ml*):Highrevenueimpactwith**156,010.95** `revenue_at_risk`, a **249.0 unit** gap, and **58.59 days** of supply. *Note: Requires close monitoring as it is in a **Relaunch** lifecycle with predecessor `SKU_0080` and a `cannibalization_factor` of **0.225**.*
+    *   **SKU_0637** (*Surface Cleaners - 150ml*): Protect **105,938.56**`revenueatrisk`acrossa**221.0unit**gap(DOS:**75.69days**,Activestatus).***SKU0057**(*CarbonatedDrinks-250ml*):Protect**101,935.75** `revenue_at_risk` across a **217.0 unit** gap. It has the tightest inventory cover at **43.00 dos_days**, making baseline supply preservation critical.
+
+*   **Pull Back Promotional Volume First:**
+    *   **SKU_0653** (*Surface Cleaners - 500ml*): **Primary candidate for promo pullback.** It carries the lowest revenue risk (**57,475.88**)againsta**154.0unit**gap,whileholdingthehighestinventorydepthat**79.78dosdays**,**46,586units**ofexcessstock,and**1,198,239.42** in obsolete inventory value. It is also in **Relaunch** status (predecessor `SKU_0652`, `cannibalization_factor` of **0.318**).
+    *   **SKU_0003** (*Energy Drinks - 150ml*): Lower revenue risk (**76,790.84**)relativetoits**203.0unit**gap,with**54.35dosdays**and**29,179units**ofexcessstock.***SKU0230**(*ExtrudedSnacks-150ml*):Pullbackpromovolumetoprotectmargins;carries**82,091.70** `revenue_at_risk` (gap of **159.0 units**), high DOS of **76.18 days**, and **31,897 units** of excess inventory.
+
+---
+
+### 2. Baseline Forecast Constraints
+
+Total constraint gap across top exceptions is **2,687.0 units**, representing **1,419,480.90**intotal`revenueatrisk`.|SKUID|Category/Family|PlantID|AdjustedDemand(Units)|ConstrainedDemand(Units)|ConstraintGap(Units)|RevenueatRisk() |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **SKU_0036** | Beverages / Iced Teas | Plant_North | 12,554 | 12,235.0 | 319.0 | $210,881.33 |
+| **SKU_0081** | Beverages / Carbonated Drinks | Plant_South | 10,112 | 9,863.0 | 249.0 | $156,010.95 |
+| **SKU_0637** | Home Care / Surface Cleaners | Plant_North | 14,466 | 14,245.0 | 221.0 | $105,938.56 |
+| **SKU_0057** | Beverages / Carbonated Drinks | Plant_South | 8,967 | 8,750.0 | 217.0 | $101,935.75 |
+| **SKU_0618** | Home Care / Laundry Detergents | Plant_South | 8,935 | 8,769.0 | 166.0 | $100,051.52 |
+| **SKU_0230** | Snacks / Extruded Snacks | Plant_East | 11,283 | 11,124.0 | 159.0 | $82,091.70 |
+| **SKU_0003** | Beverages / Energy Drinks | Plant_South | 12,656 | 12,453.0 | 203.0 | $76,790.84 |
+| **SKU_0653** | Home Care / Surface Cleaners | Plant_South | 10,764 | 10,610.0 | 154.0 | 57,475.88|---###3.SimulatedScenarioOutcomes&FinancialMetrics####A.PromotionalPullbackvs.CapacityShiftSimulation***PromoPullbackOption(25.0%/0.25):**Yields**5,731.5rawunits**,recovers**2,687.0units**ofconstraintgap,andpreserves**1,419,480.90** in revenue.
+*   **Capacity Shift Option (15.0% / 0.15):** Yields **20,553.9 raw units**, recovers **2,687.0 units** of constraint gap, and recovers **1,419,480.90**inrevenue.####B.Inventory,Obsolete&LifecycleRiskMetrics***SKU0036:**DOS=**73.47days**,WeeksCover=**10.50**(10.496),Excess=**52,167units**,ObsoleteQty=**5,641units**,ObsoleteValue=**2,080,513.62**, Lifecycle = Active (No predecessor/successor).
+*   **SKU_0081:** DOS = **58.59 days**, Weeks Cover = **8.37**, Excess = **30,192 units**, Obsolete Qty = **3,703 units**, Obsolete Value = **1,538,744.62**,Lifecycle=**Relaunch**(Predecessor=`SKU0080`,CannibalizationFactor=**0.225**).***SKU0057:**DOS=**43.00days**,WeeksCover=**6.14**,Excess=**13,645units**,ObsoleteQty=**2,541units**,ObsoleteValue=**890,950.83**, Lifecycle = Active.
+*   **SKU_0230:** DOS = **76.18 days**, Weeks Cover = **10.88**, Excess = **31,897 units**, Obsolete Qty = **3,863 units**, Obsolete Value = **1,231,524.40**,Lifecycle=Active.***SKU0637:**DOS=**75.69days**,WeeksCover=**10.81**,Excess=**48,216units**,ObsoleteQty=**5,345units**,ObsoleteValue=**1,372,596.00**, Lifecycle = Active.
+*   **SKU_0653:** DOS = **79.78 days**, Weeks Cover = **11.40**, Excess = **46,586 units**, Obsolete Qty = **4,298 units**, Obsolete Value = **1,198,239.42**,Lifecycle=**Relaunch**(Predecessor=`SKU0652`,CannibalizationFactor=**0.318**).***SKU0003:**DOS=**54.35days**,WeeksCover=**7.76**,Excess=**29,179units**,ObsoleteQty=**3,590units**,ObsoleteValue=**881,883.50**, Lifecycle = Active.
+*   **SKU_0618:** DOS = **55.18 days**, Weeks Cover = **7.88**, Excess = **37,458 units**, Obsolete Qty = **3,651 units**, Obsolete Value = **1,161,602.16**,Lifecycle=**Relaunch**(Predecessor=`SKU0617`,CannibalizationFactor=**0.318**).####C.PlantExpansion&OperationalCostsforGapResolution***PlantUtilizationConstraints:***`PlantNorth`(Utilization:**75.83%**,Available:**61,835.07units**,Utilized:**46,673.07units**).*`PlantSouth`(Utilization:**77.14%**,Available:**61,112.93units**,Utilized:**47,294.47units**).*`PlantEast`(Utilization:**78.25%**,Available:**64,873.67units**,Utilized:**50,623.67units**).***PlantResolutionCostsforConstraintGaps:*****SKU0036**(Gap:319.0units):Overtime=**7,887.28** (24.725/unit);Weekend=**7,303.50** (22.895/unit);3PL=**8,471.84** (26.5575/unit);BackupTransfer(`PlantEast`)=**3,156.19** (9.894/unit).***SKU0081**(Gap:249.0units):Overtime=**5,643.59** (22.665/unit);Weekend=**5,224.64** (20.9825/unit);3PL=**6,061.28** (24.3425/unit);BackupTransfer(`PlantWest`)=**2,422.02** (9.727/unit).***SKU0057**(Gap:217.0units):Overtime=**4,918.30**; Weekend = **4,553.20**;3PL=**5,282.32**; Backup Transfer (`Plant_West`) = **2,110.76**.***SKU0230**(Gap:159.0units):Overtime=**3,821.56**; Weekend = **3,538.94**;3PL=**4,105.38**; Backup Transfer (`Plant_North`) = **1,547.55**(9.733/unit).
+    *   **SKU_0637** (Gap: 221.0 units): Overtime = **5,464.22**;Weekend=**5,059.80**; 3PL = **5,869.21**;BackupTransfer(`PlantEast`)=**2,186.57**.
+    *   **SKU_0653** (Gap: 154.0 units): Overtime = **3,490.41**;Weekend=**3,231.30**; 3PL = **3,748.74**;BackupTransfer(`PlantWest`)=**1,497.96**.
+    *   **SKU_0003** (Gap: 203.0 units): Overtime = **4,601.00**;Weekend=**4,259.45**; 3PL = **4,941.53**;BackupTransfer(`PlantWest`)=**1,974.58**.
+    *   **SKU_0618** (Gap: 166.0 units): Overtime = **3,762.39**;Weekend=**3,483.10**; 3PL = **4,040.85**;BackupTransfer(`PlantWest`)=**1,614.68**.
+
+#### D. Alternate Supplier Switch & Freight Costs
+*   **SKU_0036** (Primary: `Supplier_D`, Alt: `Supplier_D`): Alt Landed Cost = **26.81/unit**(CostDelta=**8.50**); Lead Time Delta = **+10.1 days**; Alt Freight Cost for Gap = **2,385.08**;TotalSwitchCostforGap=**2,710.70**.
+*   **SKU_0081** (Primary: `Supplier_B`, Alt: `Supplier_D`): Alt Landed Cost = **24.93/unit**(CostDelta=**8.14**); Lead Time Delta = **+4.2 days**; Alt Freight Cost for Gap = **1,803.51**;TotalSwitchCostforGap=**2,026.28**.
+*   **SKU_0057** (Primary: `Supplier_A`, Alt: `Supplier_D`): Alt Landed Cost = **24.93/unit**(CostDelta=**8.14**); Lead Time Delta = **-11.8 days**; Alt Freight Cost for Gap = **1,571.73**;TotalSwitchCostforGap=**1,765.87**.
+*   **SKU_0230** (Primary: `Supplier_C`, Alt: `Supplier_D`): Alt Landed Cost = **26.00/unit**(CostDelta=**8.20**); Lead Time Delta = **-11.7 days**; Alt Freight Cost for Gap = **1,201.74**;TotalSwitchCostforGap=**1,303.60**.
+*   **SKU_0637** (Primary: `Supplier_D`, Alt: `Supplier_D`): Alt Landed Cost = **26.81/unit**;LeadTimeDelta=**+10.1days**;AltFreightCostforGap=**1,652.36**; Total Switch Cost for Gap = **1,877.95**.***SKU0653**(Primary:`SupplierB`,Alt:`SupplierD`):AltLandedCost=**24.93/unit**; Lead Time Delta = **-11.8 days**; Alt Freight Cost for Gap = **1,115.42**;TotalSwitchCostforGap=**1,253.20**.
+*   **SKU_0003** (Primary: `Supplier_D`, Alt: `Supplier_D`): Alt Landed Cost = **24.93/unit**;LeadTimeDelta=**+4.2days**;AltFreightCostforGap=**1,470.33**; Total Switch Cost for Gap = **1,651.95**.***SKU0618**(Primary:`SupplierD`,Alt:`SupplierD`):AltLandedCost=**24.93/unit**; Lead Time Delta = **+4.2 days**; Alt Freight Cost for Gap = **1,202.34**;TotalSwitchCostforGap=**1,350.85**.
+
+---
+
+### 4. Data Availability Note
+
+`overtime_hours_available_in_schema` is explicitly set to **false**. Specific hourly overtime rates and total available overtime hours are unavailable in the payload; only unit costs (`overtime_cost_per_unit`) and total gap costs (`overtime_cost_for_gap`) are available.
+
+---
+
+### 5. Role-Specific Action Recommendations
+
+*   **Commercial Team:**
+    1.  **Protect High-Value SKUs:** Safeguard full promotional volumes for **SKU_0036** (210,881.33revenueatrisk)and**SKU0081**(156,010.95 revenue at risk).
+    2.  **Pull Back First:** Implement the **25.0% promotional pullback** starting with **SKU_0653** (recovering 154.0 gap units while protecting margins against 1,198,239.42inobsoleteinventoryvalue),followedby**SKU0003**and**SKU0230**.***Supply&PlantOperations:**1.**OptimizePlantProductionCosts:**For**SKU0036**,utilizeinter-planttransferfrom`PlantEast`to`PlantNorth`at**3,156.19** total transfer cost, which is significantly cheaper than overtime (**7,887.28**)or3PLsupport(**8,471.84**).
+    2.  **Manage Supplier Lead Times:** For **SKU_0057** and **SKU_0653**, leverage alternate `Supplier_D` to achieve lead time reductions of **-11.8 days** despite the landed cost delta of **$8.14/unit**.
+
+*   **Demand Planning Team:**
+    1.  **Adjust Relaunch Baselines:** Incorporate cannibalization factors into forecasts for Relaunch SKUs—specifically **SKU_0653** (factor: **0.318**), **SKU_0618** (factor: **0.318**), and **SKU_0081** (factor: **0.225**)—to prevent over-forecasting and further building on existing obsolete stock.
+    2.  **Monitor Stock Cover:** Re-evaluate safety stock targets for **SKU_0057** due to its low cover of **43.00 dos_days** relative to its high adjusted demand (**8,967 units**).
+------------------------------------------------------------
+
+Ask S&OP: Turn this slice's top exceptions and scenario trade-offs into an S&OP action plan split by Demand, Supply/Plant, and Commercial leads.
+
+[Active Slice -> Region: ALL | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: inventory_dos, lifecycle]
+
+[Answered via: Gemini]
+
+### 1. Baseline Forecast Constraints vs. Simulated Scenario Outcomes
+
+#### **Baseline Forecast Constraints**
+* **Channel Scope:** General Trade (GT)
+* **Total Constraint Gap:** 2,687.0 units
+* **Total Revenue at Risk:** 1,419,480.90***TopSKUExceptionsbreakdown:*****SKU0036**(IcedTeas-150ml,PlantNorth):Constraintgapof**319.0units**(AdjustedDemand:12,554unitsvs.ConstrainedDemand:12,235.0units),driving**210,881.33** revenue at risk.
+  * **SKU_0081** (Carbonated Drinks - 250ml, Plant_South): Constraint gap of **249.0 units** (Adjusted Demand: 10,112 units vs. Constrained Demand: 9,863.0 units), driving **156,010.95**revenueatrisk.***SKU0637**(SurfaceCleaners-150ml,PlantNorth):Constraintgapof**221.0units**(AdjustedDemand:14,466unitsvs.ConstrainedDemand:14,245.0units),driving**105,938.56** revenue at risk.
+  * **SKU_0057** (Carbonated Drinks - 250ml, Plant_South): Constraint gap of **217.0 units** (Adjusted Demand: 8,967 units vs. Constrained Demand: 8,750.0 units), driving **101,935.75**revenueatrisk.***SKU0003**(EnergyDrinks-150ml,PlantSouth):Constraintgapof**203.0units**(AdjustedDemand:12,656unitsvs.ConstrainedDemand:12,453.0units),driving**76,790.84** revenue at risk.
+  * **SKU_0618** (Laundry Detergents - 150ml, Plant_South): Constraint gap of **166.0 units** (Adjusted Demand: 8,935 units vs. Constrained Demand: 8,769.0 units), driving **100,051.52**revenueatrisk.***SKU0230**(ExtrudedSnacks-150ml,PlantEast):Constraintgapof**159.0units**(AdjustedDemand:11,283unitsvs.ConstrainedDemand:11,124.0units),driving**82,091.70** revenue at risk.
+  * **SKU_0653** (Surface Cleaners - 500ml, Plant_South): Constraint gap of **154.0 units** (Adjusted Demand: 10,764 units vs. Constrained Demand: 10,610.0 units), driving **57,475.88**revenueatrisk.---####**SimulatedScenarioComparison*****OptionA:25%PromoPullback**(`promopullbackpct`:0.25)*Yields**5,731.5rawunits**ofdemandreduction.*Recoverstheentire**2,687.0gapunits**.*Preserves**1,419,480.90** of total revenue at risk.
+* **Option B: 15% Capacity Shift** (`additional_capacity_pct`: 0.15)
+  * Yields **20,553.9 raw units** of additional production capacity.
+  * Recovers the entire **2,687.0 gap units**.
+  * Recovers **1,419,480.90**oftotalrevenueatrisk.---####**PlantOptionCosts,AlternateSupplierSwitch&FreightCosts***(Note:Hourlyovertimeratesandovertimehoursareunavailable/absentintheJSONschema;costmetricsexiststrictlyasper-unitandgap-levelfigures).****SKU0036**(PlantNorth,PrimarySupplierD):*Overtimegapcost:**7,887.28** (24.725/unit);Weekendshift:**7,303.50** (22.895/unit);3PL:**8,471.84** (26.5575/unit).*BackupPlanttransfer(PlantEast):**3,156.19** (9.894/unit).*AltSupplierSwitch(SupplierD):**2,710.70** total switch cost for gap (Freight: **$2,385.08**; Landed cost: 26.81/unit;Leadtimedelta:+10.1days).***SKU0081**(PlantSouth,PrimarySupplierB):*Overtimegapcost:**5,643.59** (22.665/unit);Weekendshift:**5,224.64** (20.9825/unit);3PL:**6,061.28** (24.3425/unit).*BackupPlanttransfer(PlantWest):**2,422.02** (9.727/unit).*AltSupplierSwitch(SupplierD):**2,026.28** total switch cost for gap (Freight: **$1,803.51**; Landed cost: 24.93/unit;Leadtimedelta:+4.2days).***SKU0057**(PlantSouth,PrimarySupplierA):*Overtimegapcost:**4,918.30** (22.665/unit);Weekendshift:**4,553.20** (20.9825/unit).*BackupPlanttransfer(PlantWest):**2,110.76** (9.727/unit).*AltSupplierSwitch(SupplierD):**1,765.87** total switch cost for gap (Freight: **$1,571.73**; Landed cost: 24.93/unit;Leadtimedelta:-11.8days).***SKU0637**(PlantNorth,PrimarySupplierD):*Overtimegapcost:**5,464.22** (24.725/unit);BackupPlanttransfer(PlantEast):**2,186.57** (9.894/unit).*AltSupplierSwitch(SupplierD):**1,877.95** total switch cost for gap (Freight: **1,652.36**).***SKU0230**(PlantEast,PrimarySupplierC):*Overtimegapcost:**3,821.56** (24.035/unit);BackupPlanttransfer(PlantNorth):**1,547.55** (9.733/unit).*AltSupplierSwitch(SupplierD):**1,303.60** total switch cost for gap (Freight: **1,201.74**;Leadtimedelta:-11.7days).---####**Inventory&LifecycleMetrics*****HighDaysofSupply(DOS)Exposure:*****SKU0653**:**79.78DOS**(11.40weeksofcover),**46,586units**excessstock,ObsoleteValue:**1,198,239.42**.
+  * **SKU_0230**: **76.18 DOS** (10.88 weeks of cover), **31,897 units** excess stock, Obsolete Value: **1,231,524.40**.***SKU0637**:**75.69DOS**(10.81weeksofcover),**48,216units**excessstock,ObsoleteValue:**1,372,596.00**.
+  * **SKU_0036**: **73.47 DOS** (10.50 weeks of cover), **52,167 units** excess stock, Obsolete Value: **2,080,513.62**.***RelaunchCannibalizationConstraints:*****SKU0081**:Status=Relaunch(Predecessor:`SKU0080`),Cannibalizationfactor=**0.225**.***SKU0653**:Status=Relaunch(Predecessor:`SKU0652`),Cannibalizationfactor=**0.318**.***SKU0618**:Status=Relaunch(Predecessor:`SKU0617`),Cannibalizationfactor=**0.318**.---###2.Concrete,Role-SpecificS&OPActionPlan####**DemandLeadActions**1.**AdjustRelaunchBaselinesforCannibalization:***RecalculatebaselinedemandforRelaunchSKUs**SKU0081**,**SKU0653**,and**SKU0618**toincorporatecannibalizationfactorsof**0.225**,**0.318**,and**0.318**againstpredecessors`SKU0080`,`SKU0652`,and`SKU0617`.2.**ReviewHigh-DOSPromoVolumes:***Evaluate**SKU0036**(PromoAdjustedDemand:**2,503units**),**SKU0637**(PromoAdjustedDemand:**2,425units**),and**SKU0230**(PromoAdjustedDemand:**2,140units**).GiventheirhighDOS(73.47to76.18days),ensureunconstrainedpromospikesdonottriggerunnecessaryproductionruns.---####**Supply/PlantLeadActions**1.**ExecuteBackupPlantTransfers&SupplierSwitchesoverInternalOvertime:*****SKU0036(PlantNorth):**Shift319.0unitstobackup**PlantEast**viainter-planttransferat**3,156.19** total cost (9.894/unit)orexecuteanaltsupplierswitchto**SupplierD**for**2,710.70** total switch cost. Avoid internal plant overtime (**7,887.28**)and3PLexecution(**8,471.84**).
+   * **SKU_0081 (Plant_South):** Utilize backup **Plant_West** transfer for **2,422.02**oralternate**SupplierD**switchfor**2,026.28** instead of overtime (**5,643.59**).***SKU0057(PlantSouth):**Utilizealternate**SupplierD**switchfor**1,765.87** (gaining **11.8 days** lead time advantage) or backup **Plant_West** transfer for **2,110.76**ratherthaninternalovertime(**4,918.30**).
+2. **Utilize Available Base Plant Capacity:**
+   * Reallocate production loads within operating plants; Plant utilization stands at **75.83%** for **Plant_North** (61,835.07 available vs 46,673.07 utilized units) and **77.14%** for **Plant_South** (61,112.93 available vs 47,294.47 utilized units).
+
+---
+
+#### **Commercial Lead Actions**
+1. **Targeted 25% Promo Pullback in General Trade (GT):**
+   * Execute a partial promo pullback (up to 25%) across the General Trade channel. Trimming **2,687.0 units** from the total **5,731.5 raw promo units** will bridge 100% of the constraint gap and protect all **1,419,480.90**ofrevenueatriskwithoutincurringpremiumsupplycosts.2.**AccelerateDepletionofObsoleteStock:***Prioritizecommercialsell-throughandliquidationprogramsinGeneralTradefortopobsoleteriskitems:***SKU0036:****2,080,513.62** obsolete value (52,167 excess units).
+     * **SKU_0081:** **1,538,744.62**obsoletevalue(30,192excessunits).***SKU0637:****1,372,596.00** obsolete value (48,216 excess units).
+     * **SKU_0230:** **1,231,524.40**obsoletevalue(31,897excessunits).------------------------------------------------------------AskS&OP:"Whichoptionlookscleanerforfast-movingAXSKUswithtightdosdays:trimmingpromotionalliftorshiftingvolumetoabackupplantid/alternatesupplier?[ActiveSlice->Region:ALL|Channel:GeneralTrade(GT)|Pullback:25%|Capacity:+15%|Focus:inventorydos,lifecycle,alternatesupplier][Answeredvia:Gemini]###ExecutiveVerdict&StrategicRecommendation**Trimmingpromotionallift(25%promopullback)**isthe**cleanerandmorecost-effectiveoption**forfast-moving**AX**SKUs(suchas**SKU0057**withtight`dosdays`of**43.0**days).***WhyPromoPullbackisCleaner:**Implementinga**25%promopullback**(`promopullbackpct:0.25`)reducesrawdemandby**5,731.5units**,fullyrecoveringtheentire**2,687.0unitconstraintgap**andpreserving**1,419,480.90 in revenue** without incurring additional freight, plant transfer, or alternate supplier lead-time penalties.
+* **Why Capacity Shift / Backup Switch is Costlier:** While a **15% capacity shift** (`additional_capacity_pct: 0.15`) also recovers **2,687.0 units** and **1,419,480.90inrevenue**,itrequiresmoving**20,553.9rawunits**acrossnetworks,incurringbackupplantinter-facilitytransfercosts(upto**9.894/unit**), alternate supplier freight costs, and operational friction (e.g., Supplier_D lead-time delays of **+10.1 days** for **SKU_0036** and **SKU_0637**).
+
+---
+
+### 1. Baseline Forecast Constraints vs. Simulated Scenario Outcomes
+
+#### Overall Network Simulation Summary
+* **Total Constraint Gap:** `2,687.0` units
+* **Total Revenue at Risk:** `1,419,480.90`***ScenarioA—25%PromoPullback:***Rawunitsreduced:`5,731.5`*Unitsrecovered:`2,687.0`*Revenuepreserved:`1,419,480.90`
+  * *Operational Impact:* Zero incremental logistics or manufacturing costs.
+* **Scenario B — 15% Capacity Shift / Network Relocation:**
+  * Raw units shifted: `20,553.9`
+  * Units recovered: `2,687.0`
+  * Revenue recovered: `$1,419,480.90`
+  * *Operational Impact:* Incurs premium plant execution costs, backup plant inter-facility transfers, and alternate supplier transport surcharges.
+
+---
+
+### 2. Fast-Moving AX SKUs: Baseline Gaps & Operational Metrics
+
+| SKU ID | Combined Seg. | Lifecycle Status | Plant ID | Backup Plant ID | Primary / Alt Supplier | Adjusted Demand | Constrained Demand | Constraint Gap | Revenue at Risk | Days of Supply (`dos_days`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **SKU_0036** | AX | Active | Plant_North | Plant_East | Supplier_D / Supplier_D | 12,554 | 12,235.0 | 319.0 | $210,881.33 | 73.47 |
+| **SKU_0081** | AX | Relaunch | Plant_South | Plant_West | Supplier_B / Supplier_D | 10,112 | 9,863.0 | 249.0 | $156,010.95 | 58.59 |
+| **SKU_0057** | AX | Active | Plant_South | Plant_West | Supplier_A / Supplier_D | 8,967 | 8,750.0 | 217.0 | $101,935.75 | 43.00 |
+| **SKU_0230** | AX | Active | Plant_East | Plant_North | Supplier_C / Supplier_D | 11,283 | 11,124.0 | 159.0 | $82,091.70 | 76.18 |
+| **SKU_0637** | AX | Active | Plant_North | Plant_East | Supplier_D / Supplier_D | 14,466 | 14,245.0 | 221.0 | 105,938.56|75.69|---###3.Supply&SourcingFriction:Plant&AlternateSupplierCostsIfvolumeisshiftedtobackupplantsoralternatesuppliersinsteadofpullingbackpromos,thefollowingpremiumcostsandleadtimechangesoccur:####A.AlternateSupplierSourcingTrade-Offs***SKU0057**(Primary:SupplierA→Alt:**SupplierD**):*Freightcostforgap:`1,571.73` | Total switch cost for gap: `1,765.87`(`altunitcostdelta:8.14`)*Leadtimechange:**-11.8days**(Fasterleadtime).***SKU0230**(Primary:SupplierC→Alt:**SupplierD**):*Freightcostforgap:`1,201.74` | Total switch cost for gap: `1,303.60`(`altunitcostdelta:8.20`)*Leadtimechange:**-11.7days**(Fasterleadtime).***SKU0081**(Primary:SupplierB→Alt:**SupplierD**):*Freightcostforgap:`1,803.51` | Total switch cost for gap: `2,026.28`(`altunitcostdelta:8.14`)*Leadtimechange:**+4.2days**(Slowerleadtime).***SKU0036**&**SKU0637**(Primary:SupplierD→Alt:**SupplierD**):*Freightcostforgap:`2,385.08` (**SKU_0036**) and `1,652.36`(**SKU0637**)*Totalswitchcostforgap:`2,710.70` (**SKU_0036**) and `1,877.95`(**SKU0637**)*Leadtimechange:**+10.1days**penalty,creatingsupplyriskforfast-movingitems.####B.BackupPlantTransfer&ManufacturingOptionCosts***SKU0036**(PlantNorth→Backup**PlantEast**):*Backuptransfercostforgap:`3,156.19` (`transfer_cost_per_unit: 9.894`)
+  * Plant execution costs for gap: Overtime `7,887.28`(`24.725/unit`), Weekend shift `7,303.50`(`22.895/unit`), 3PL `8,471.84`(`26.5575/unit`).
+* **SKU_0081** (Plant_South → Backup **Plant_West**):
+  * Backup transfer cost for gap: `2,422.02`(`transfercostperunit:9.727`)*Plantexecutioncostsforgap:Overtime`5,643.59` (`22.665/unit`),Weekendshift`5,224.64` (`20.9825/unit`),3PL`6,061.28` (`24.3425/unit`).***SKU0057**(PlantSouth→Backup**PlantWest**):*Backuptransfercostforgap:`2,110.76` (`transfer_cost_per_unit: 9.727`)
+  * Plant execution costs for gap: Overtime `4,918.30`(`22.665/unit`), Weekend shift `4,553.20`(`20.9825/unit`), 3PL `5,282.32`(`24.3425/unit`).
+
+---
+
+### 4. Inventory Exposure & Lifecycle Status
+
+Despite tight `dos_days` on specific items like **SKU_0057** (43.0 days), all AX SKUs carry substantial excess stock and obsolete inventory liability:
+
+* **SKU_0057** (Active): Opening stock `5,333.17`, Safety stock `1,798.90`, Excess qty `13,645`, Obsolete qty `2,541` (Value: `890,950.83`).***SKU0081**(Relaunch,Predecessor:**SKU0080**,Cannibalizationfactor:`0.225`):Openingstock`8,070.33`,Safetystock`944.63`,Excessqty`30,192`,Obsoleteqty`3,703`(Value:`1,538,744.62`).
+* **SKU_0036** (Active): Opening stock `12,221.93`, Safety stock `911.73`, Excess qty `52,167`, Obsolete qty `5,641` (Value: `2,080,513.62`).***SKU0230**(Active):Openingstock`8,191.37`,Safetystock`1,538.93`,Excessqty`31,897`,Obsoleteqty`3,863`(Value:`1,231,524.40`).
+* **SKU_0637** (Active): Opening stock `11,990.07`, Safety stock `846.73`, Excess qty `48,216`, Obsolete qty `5,345` (Value: `1,372,596.00`).---###5.Concrete,Role-SpecificActionPlan####DemandLead1.**Apply25%PromoPullbackonGeneralTrade(GT):**Trimpromotionalvolumeby**25%**acrossGTchannelSKUs.Thiseliminatesthe**319.0unitgap**on**SKU0036**,**249.0unitgap**on**SKU0081**,and**217.0unitgap**on**SKU0057**,fullyprotecting**1,419,480.90 in revenue**.
+2. **Address Relaunch Cannibalization:** Adjust baseline forecast for **SKU_0081** to account for the **0.225 cannibalization factor** from predecessor **SKU_0080**.
+
+#### Supply / Plant Lead
+1. **Reject Network Shift for Slower Lead-Time Suppliers:** Avoid volume transfers to **Supplier_D** for **SKU_0036** and **SKU_0637** due to the **+10.1 day lead time delay** and alternate switch costs of **2,710.70**and**1,877.95**.
+2. **Selective Sourcing Adjustments:** If production volume *must* be supplemented via external suppliers, restrict switches strictly to **SKU_0057** (Supplier_D lead time reduction of **-11.8 days**, cost **1,765.87**)and**SKU0230**(SupplierDleadtimereductionof**-11.7days**,cost**1,303.60**).
+3. **Avoid Premium Execution Expenses:** Do not activate backup plant transfers (**Plant_East** / **Plant_West**) at transfer costs of **9.727–9.894/unit**, nor 3PL options (costing up to **26.5575/unit**for**SKU0036**).####CommercialLead1.**FocusSalesExecutiononExistingExcessInventory:**RedirectfieldsaleseffortinGeneralTradetowardburningoffexistingexcessinventory(**52,167units**for**SKU0036**;**30,192units**for**SKU0081**)ratherthanpushingpromotionalvolume.2.**MitigateObsoleteInventoryExposure:**Prioritizesell-throughofobsoletestockvaluesacross**SKU0036**(`2,080,513.62`), **SKU_0081** (`1,538,744.62`),and**SKU0637**(`1,372,596.00`).
+
+---
+
+### Schema Availability Note
+* *Hourly overtime rates and available overtime hours* are **unavailable** in the schema (`overtime_hours_available_in_schema: false`). Cost evaluation is based strictly on `overtime_cost_per_unit` (e.g., `24.725`forPlantNorth,`22.665` for Plant_South) and `overtime_cost_for_gap`.
+------------------------------------------------------------
+
+Ask S&OP: Simulate a 25% promo pullback versus a 15% capacity increase on the top exceptions—how many gap units and how much revenue does each lever recover?
+
+[Active Slice -> Region: ALL | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: inventory_dos, lifecycle, alternate_supplier]
+
+[Answered via: Gemini]
+
+### **1. Executive Summary & Lever Comparison**
+
+Both levers successfully resolve **100% of the baseline constraint gap** (**2,687.0 units**) and fully recover/preserve **1,419,480.90inrevenueatrisk**acrosstheGeneralTrade(GT)channeltopexceptions:***LeverA:25%PromoPullback*****UnitsRecovered:****2,687.0units**(from**5,731.5rawunits**generatedbythepullback).***RevenuePreserved:****1,419,480.90**.
+*   **Lever B: 15% Capacity Shift**
+    *   **Units Recovered:** **2,687.0 units** (from **20,553.9 raw units** of additional capacity).
+    *   **Revenue Recovered:** **1,419,480.90**.---###**2.BaselineForecastConstraints**Acrossthe8topexceptionSKUsinGeneralTrade(GT),the**totalconstraintgapis2,687.0units**,putting**1,419,480.90 in total revenue at risk**:
+
+*   **SKU_0036** (*Iced Teas - 150ml*, Plant_North, Segment AX): Adjusted Demand = **12,554**, Constrained = **12,235.0**, **Gap = 319.0 units**, Revenue at Risk = **210,881.33**.***SKU0081**(*CarbonatedDrinks-250ml*,PlantSouth,SegmentAX):AdjustedDemand=**10,112**,Constrained=**9,863.0**,**Gap=249.0units**,RevenueatRisk=**156,010.95**.
+*   **SKU_0637** (*Surface Cleaners - 150ml*, Plant_North, Segment AX): Adjusted Demand = **14,466**, Constrained = **14,245.0**, **Gap = 221.0 units**, Revenue at Risk = **105,938.56**.***SKU0057**(*CarbonatedDrinks-250ml*,PlantSouth,SegmentAX):AdjustedDemand=**8,967**,Constrained=**8,750.0**,**Gap=217.0units**,RevenueatRisk=**101,935.75**.
+*   **SKU_0003** (*Energy Drinks - 150ml*, Plant_South, Segment AZ): Adjusted Demand = **12,656**, Constrained = **12,453.0**, **Gap = 203.0 units**, Revenue at Risk = **76,790.84**.***SKU0618**(*LaundryDetergents-150ml*,PlantSouth,SegmentAY):AdjustedDemand=**8,935**,Constrained=**8,769.0**,**Gap=166.0units**,RevenueatRisk=**100,051.52**.
+*   **SKU_0230** (*Extruded Snacks - 150ml*, Plant_East, Segment AX): Adjusted Demand = **11,283**, Constrained = **11,124.0**, **Gap = 159.0 units**, Revenue at Risk = **82,091.70**.***SKU0653**(*SurfaceCleaners-500ml*,PlantSouth,SegmentAY):AdjustedDemand=**10,764**,Constrained=**10,610.0**,**Gap=154.0units**,RevenueatRisk=**57,475.88**.
+
+---
+
+### **3. Simulated Scenario Outcomes**
+
+#### **A. Fulfillment & Plant Option Costs (To Cover Constraint Gaps)**
+*(Note: Hourly overtime rates and overtime hours are unavailable in the schema; only per-unit and total gap costs are provided.)*
+
+1.  **Overtime Costs (Total Gap):**
+    *   SKU_0036: **7,887.28**(24.725/unit)
+    *   SKU_0081: **5,643.59**(22.665/unit)
+    *   SKU_0637: **5,464.22**(24.725/unit)
+    *   SKU_0057: **4,918.30**(22.665/unit)
+    *   SKU_0003: **4,601.00**(22.665/unit)
+    *   SKU_0618: **3,762.39**(22.665/unit)
+    *   SKU_0230: **3,821.56**(24.035/unit)
+    *   SKU_0653: **3,490.41**(22.665/unit)
+2.  **Weekend Shift Costs (Total Gap):**
+    *   SKU_0036: **7,303.50**|SKU0081:**5,224.64** | SKU_0637: **5,059.80**|SKU0057:**4,553.20** | SKU_0003: **4,259.45**|SKU0618:**3,483.10** | SKU_0230: **3,538.94**|SKU0653:**3,231.30**.
+3.  **Third-Party (3PL) Costs (Total Gap):**
+    *   SKU_0036: **8,471.84**|SKU0081:**6,061.28** | SKU_0637: **5,869.21**|SKU0057:**5,282.32** | SKU_0003: **4,941.53**|SKU0618:**4,040.85** | SKU_0230: **4,105.38**|SKU0653:**3,748.74**.
+4.  **Backup Plant Transfers (Cost for Gap):**
+    *   SKU_0036 (Plant_North  Plant_East): **3,156.19**(9.894/unit)
+    *   SKU_0081 (Plant_South  Plant_West): **2,422.02**(9.727/unit)
+    *   SKU_0637 (Plant_North  Plant_East): **2,186.57**(9.894/unit)
+    *   SKU_0057 (Plant_South  Plant_West): **2,110.76**(9.727/unit)
+    *   SKU_0003 (Plant_South  Plant_West): **1,974.58**(9.727/unit)
+    *   SKU_0618 (Plant_South  Plant_West): **1,614.68**(9.727/unit)
+    *   SKU_0230 (Plant_East  Plant_North): **1,547.55**(9.733/unit)
+    *   SKU_0653 (Plant_South  Plant_West): **1,497.96**(9.727/unit)
+
+#### **B. Alternate Supplier Switch & Freight Metrics**
+All exceptions list **Supplier_D** as the alternate supplier:
+
+*   **SKU_0036**: Alt Landed Unit Cost: **26.81**|TotalSwitchCost:**2,710.70** | Alt Freight Cost: **2,385.08**|LeadTimeDelta:**+10.1days**.***SKU0081**:AltLandedUnitCost:**24.93** | Total Switch Cost: **2,026.28**|AltFreightCost:**1,803.51** | Lead Time Delta: **+4.2 days**.
+*   **SKU_0057**: Alt Landed Unit Cost: **24.93**|TotalSwitchCost:**1,765.87** | Alt Freight Cost: **1,571.73**|LeadTimeDelta:**-11.8days**(Faster).***SKU0230**:AltLandedUnitCost:**26.00** | Total Switch Cost: **1,303.60**|AltFreightCost:**1,201.74** | Lead Time Delta: **-11.7 days** (Faster).
+*   **SKU_0637**: Alt Landed Unit Cost: **26.81**|TotalSwitchCost:**1,877.95** | Alt Freight Cost: **1,652.36**|LeadTimeDelta:**+10.1days**.***SKU0653**:AltLandedUnitCost:**24.93** | Total Switch Cost: **1,253.20**|AltFreightCost:**1,115.42** | Lead Time Delta: **-11.8 days** (Faster).
+*   **SKU_0003**: Alt Landed Unit Cost: **24.93**|TotalSwitchCost:**1,651.95** | Alt Freight Cost: **1,470.33**|LeadTimeDelta:**+4.2days**.***SKU0618**:AltLandedUnitCost:**24.93** | Total Switch Cost: **1,350.85**|AltFreightCost:**1,202.34** | Lead Time Delta: **+4.2 days**.
+
+#### **C. Inventory & Lifecycle Metrics**
+*   **Days of Supply (DOS):** SKU_0653 (**79.78 days**), SKU_0230 (**76.18 days**), SKU_0637 (**75.69 days**), SKU_0036 (**73.47 days**), SKU_0081 (**58.59 days**), SKU_0618 (**55.18 days**), SKU_0003 (**54.35 days**), SKU_0057 (**43.00 days**).
+*   **Obsolete Inventory Value:**
+    *   SKU_0036: **2,080,513.62**(5,641obsoleteunits)*SKU0081:**1,538,744.62** (3,703 obsolete units)
+    *   SKU_0637: **1,372,596.00**(5,345obsoleteunits)*SKU0230:**1,231,524.40** (3,863 obsolete units)
+    *   SKU_0653: **1,198,239.42**(4,298obsoleteunits)*SKU0618:**1,161,602.16** (3,651 obsolete units)
+    *   SKU_0057: **890,950.83**(2,541obsoleteunits)*SKU0003:**881,883.50** (3,590 obsolete units)
+*   **Relaunch SKUs & Cannibalization:**
+    *   **SKU_0081**: Lifecycle Status = *Relaunch*, Predecessor = **SKU_0080**, Cannibalization Factor = **0.225**.
+    *   **SKU_0653**: Lifecycle Status = *Relaunch*, Predecessor = **SKU_0652**, Cannibalization Factor = **0.318**.
+    *   **SKU_0618**: Lifecycle Status = *Relaunch*, Predecessor = **SKU_0617**, Cannibalization Factor = **0.318**.
+
+---
+
+### **4. Recommended Role-Specific Actions**
+
+#### **Demand Planning**
+1.  **Execute a 25% Promo Pullback on High-DOS AX Fast Movers:**
+    *   Reduce promotional lift on **SKU_0036** (73.47 DOS, 52,167 excess units) and **SKU_0637** (75.69 DOS, 48,216 excess units). Trimming promotional lift eliminates their combined gap of **540.0 units** without incurring plant premium costs.
+2.  **Adjust Demand Models for Relaunch Cannibalization:**
+    *   Factor cannibalization into demand for **SKU_0081** (0.225 factor vs **SKU_0080**) and **SKU_0653** / **SKU_0618** (0.318 factor vs **SKU_0652** and **SKU_0617**), preventing artificial demand spikes that trigger unnecessary production constraints.
+
+#### **Supply & Plant Operations**
+1.  **Prioritize Backup Plant Transfers Over 3PL & Overtime:**
+    *   If capacity is added instead of promo pullback, shift production gaps to backup plants rather than using Overtime or 3PL.
+    *   For **SKU_0036**, transfer to **Plant_East** at **3,156.19**totalgaptransfercost(vs**7,887.28** Overtime / **8,471.84**3PL).*For**SKU0081**,transferto**PlantWest**at**2,422.02** total gap transfer cost (vs **5,643.59**Overtime/**6,061.28** 3PL).
+2.  **Utilize Alternate Supplier_D for Lead-Time Advantages:**
+    *   Switch to **Supplier_D** for **SKU_0057** (saves **11.8 days** lead time) and **SKU_0230** (saves **11.7 days** lead time) for a total switch cost of **1,765.87**and**1,303.60** respectively.
+
+#### **Commercial Team**
+1.  **Protective Allocation in General Trade (GT):**
+    *   Trimming promo lift by 25% across GT preserves the full **1,419,480.90**atriskwhileavoidingoperationalmarginerosion.2.**DepleteExistingObsoleteandExcessInventory:***Insteadoffundedpromotionsonnewproduction,redirectcommercialeffortstoliquidateexistingexcessandobsoletestock—specificallyaddressingthe**2,080,513.62** obsolete value in **SKU_0036** and **1,538,744.62**in**SKU0081**.------------------------------------------------------------AskS&OP:Ifwepullbackpromotionsby35%inWestGT,howmuchdemandpressureeasesonhigh-utilizationplants(plantutilizationpct)?[ActiveSlice->Region:West|Channel:GeneralTrade(GT)|Pullback:25%|Capacity:+15%|Focus:inventorydos,lifecycle,alternatesupplier,plantcosts][Answeredvia:Gemini]###ExecutiveSummary&SimulationAnalysisIn**WestRegionGeneralTrade(GT)**,thebaselineconstraintgapacrossthetop8exceptionSKUsis**2,265.0units**,placing**947,853.05** of revenue at risk. 
+
+Based on the simulated scenarios provided in the JSON payload:
+* **25% Promo Pullback Scenario** (`promo_pullback_pct`: 0.25): Reduces promo demand by **5,525.0 raw units**, recovering **2,254.0 gap units** (leaving a residual gap of only 11.0 units) and preserving **944,250.22**inrevenue.***15%CapacityShiftScenario**(`additionalcapacitypct`:0.15):Generates**21,635.1rawcapacityunits**,fullyrecoveringall**2,265.0gapunits**andpreserving**947,853.05** in revenue.
+
+*(Note: Hourly overtime rates and total overtime hours are **unavailable** in the schema; only `overtime_cost_per_unit` and `overtime_cost_for_gap` figures are present in the payload).*
+
+---
+
+### 1. Baseline Forecast & Plant Capacity Constraints
+
+The 8 exception SKUs operate across four primary plants with utilization rates between **75.83%** and **78.25%**:
+* **Plant_East** (Utilization: **78.25%**; Utilized: 50,623.67 / Available: 64,873.67 units)
+* **Plant_West** (Utilization: **77.94%**; Utilized: 49,432.67 / Available: 63,392.57 units)
+* **Plant_South** (Utilization: **77.14%**; Utilized: 47,294.47 / Available: 61,112.93 units)
+* **Plant_North** (Utilization: **75.83%**; Utilized: 46,673.07 / Available: 61,835.07 units)
+
+#### Baseline Constraints by SKU:
+1. **SKU_0081** (*Carbonated Drinks - 250ml*, Plant_South, Priority Score: 89.57):
+   * Adjusted Demand: **10,112 units** | Constrained Demand: **9,863.0 units** | **Gap: 249.0 units** | Revenue at Risk: **156,010.95**|PromoAdjustedDemand:1,117units.2.**SKU0637**(*SurfaceCleaners-150ml*,PlantNorth,PriorityScore:68.66):*AdjustedDemand:**14,466units**|ConstrainedDemand:**14,245.0units**|**Gap:221.0units**|RevenueatRisk:**105,938.56** | Promo Adjusted Demand: 2,425 units.
+3. **SKU_0008** (*Iced Teas - 500ml*, Plant_North, Priority Score: 58.61):
+   * Adjusted Demand: **9,425 units** | Constrained Demand: **9,257.0 units** | **Gap: 168.0 units** | Revenue at Risk: **94,555.44**|PromoAdjustedDemand:1,690units.4.**SKU0036**(*IcedTeas-150ml*,PlantNorth,PriorityScore:48.93):*AdjustedDemand:**9,543units**|ConstrainedDemand:**9,410.0units**|**Gap:133.0units**|RevenueatRisk:**87,922.31** | Promo Adjusted Demand: 1,193 units.
+5. **SKU_0725** (*Surface Cleaners - 250ml*, Plant_South, Priority Score: 46.09):
+   * Adjusted Demand: **11,877 units** | Constrained Demand: **11,757.0 units** | **Gap: 120.0 units** | Revenue at Risk: **76,995.60**|PromoAdjustedDemand:1,599units.6.**SKU0493**(*Shampoos-250ml*,PlantEast,PriorityScore:46.88):*AdjustedDemand:**13,786units**|ConstrainedDemand:**13,617.0units**|**Gap:169.0units**|RevenueatRisk:**50,715.21** | Promo Adjusted Demand: 1,809 units.
+7. **SKU_0174** (*Juices - 250ml*, Plant_South, Priority Score: 49.91):
+   * Adjusted Demand: **6,443 units** | Constrained Demand: **6,289.0 units** | **Gap: 154.0 units** | Revenue at Risk: **46,574.22**|PromoAdjustedDemand:1,422units.8.**SKU0704**(*AirFresheners-150ml*,PlantWest,PriorityScore:51.06):*AdjustedDemand:**6,347units**|ConstrainedDemand:**6,230.0units**|**Gap:117.0units**|RevenueatRisk:**43,740.45** | Promo Adjusted Demand: 1,135 units.
+
+---
+
+### 2. Simulated Scenario Outcomes & Financial Trade-Offs
+
+#### Plant Fulfillment Options & Costs for Resolving Constraints:
+* **Backup Plant Transfer** is consistently the lowest-cost internal resolution mechanism ($8.143 – 9.894/unit):***SKU0704**(toPlantSouth):**952.73** (8.143/unit)vsOvertime:**3,053.70** (26.10/unit)vs3PL:**3,279.51** (28.03/unit).***SKU0081**(toPlantWest):**2,422.02** (9.727/unit)vsOvertime:**5,643.59** (22.665/unit)vsWeekend:**5,224.64** (20.9825/unit).***SKU0637**(toPlantEast):**2,186.57** (9.894/unit)vsOvertime:**5,464.22** (24.725/unit)vs3PL:**5,869.21** (26.5575/unit).***SKU0008**(toPlantEast):**1,662.19** (9.894/unit)vsWeekend:**3,846.36** (22.895/unit).***SKU0493**(toPlantNorth):**1,644.88** (9.733/unit)vsOvertime:**4,061.92** (24.035/unit).***SKU0174**(toPlantWest):**1,497.96** (9.727/unit)vsWeekend:**3,231.30** (20.9825/unit).***SKU0036**(toPlantEast):**1,315.90** (9.894/unit)vsOvertime:**3,288.42** (24.725/unit).***SKU0725**(toPlantWest):**1,167.24** (9.727/unit)vsOvertime:**2,719.80** (22.665/unit).####AlternateSupplierSwitches(`altsupplierid`:SupplierDforalltopSKUs):***SKU0704**:PrimarySupplierC(30-dayleadtime).SwitchingtoSupplierDcosts**950.24** total switch cost (**841.75**freight)butreducesleadtimeby**11.3days**(`altleadtimedeltadays`:-11.3).***SKU0174**:PrimarySupplierB(21-dayleadtime).SwitchingtoSupplierDcosts**1,253.20** total switch cost (**1,115.42**freight)witha**2.8-dayfaster**leadtime(`altleadtimedeltadays`:-2.8).***OtherSKUs**:SwitchingtoSupplierDaddslead-timedelaysrangingfrom**+4.2days**(SKU0081)to**+11.3days**(SKU0493),withlandedunitcostsincreasingby**8.12 to 8.50**perunit.---###3.Inventory&LifecycleMetricsDespiteshort-termconstraintgaps,highDaysofSupply(DOS)andsignificantexcess/obsoleteinventoryexist:***SKU0081**:LifecycleStatus:**Relaunch**(Predecessor:SKU0080;CannibalizationFactor:**0.225**).DOS:**58.59days**,ExcessQty:**30,192units**,ObsoleteQty:**3,703units**(1,538,744.62 value).
+* **SKU_0725**: DOS: **73.96 days**, Excess Qty: **47,736 units**, Obsolete Value: **2,172,991.00**(4,964obsoleteunits).***SKU0036**:DOS:**73.47days**,ExcessQty:**52,167units**,ObsoleteValue:**2,080,513.62** (5,641 obsolete units).
+* **SKU_0704**: DOS: **82.48 days**, Excess Qty: **67,198 units**, Obsolete Value: **1,938,274.60**(7,622obsoleteunits).***SKU0637**:DOS:**75.69days**,ExcessQty:**48,216units**,ObsoleteValue:**1,372,596.00** (5,345 obsolete units).
+* **SKU_0493**: DOS: **76.03 days**, Excess Qty: **69,069 units**, Obsolete Value: **1,115,096.22**(5,778obsoleteunits).---###4.Role-SpecificActionRecommendations####DemandPlanner:1.**ExecutePromoPullback**:Reducepromotionsby**25%**inWestGTtoeliminate**5,525.0promounits**.Thisrecovers**2,254.0gapunits**andpreserves**944,250.22** in revenue without incurring premium plant or supplier costs.
+2. **Manage Relaunch Dynamics**: Adjust forecasts for **SKU_0081** to account for a **0.225 cannibalization factor** against predecessor **SKU_0080**.
+
+#### Supply / Plant Operations Manager:
+1. **Leverage Inter-Plant Transfers**: Re-route the remaining **2,265.0 gap units** to designated backup plants rather than using overtime or 3PLs. For example, transfer **SKU_0704** gap units to **Plant_South** at **8.143/unit**(952.73 total) instead of paying **26.10/unit**inovertime(3,053.70) or **28.03/unit**to3PL(3,279.51).
+2. **Selectively Expedite Suppliers**: Expedite component sourcing via **Supplier_D** for **SKU_0704** and **SKU_0174** to gain **11.3 days** and **2.8 days** in lead time advantage, respectively. Avoid switching suppliers for **SKU_0493** or **SKU_0637**, where Supplier_D adds **+11.3** and **+10.1 days** of delay.
+
+#### Commercial / Sales Manager:
+1. **Pause Promotions on Excess/Obsolete SKUs**: Cease promotional activity on **SKU_0725** ($2,172,991.00 obsolete value; 47,736 excess units) and **SKU_0036** ($2,080,513.62 obsolete value; 52,167 excess units). Pushing promotions on these lines creates artificial plant production pressure for items already holding over **73 DOS**.
+------------------------------------------------------------
+
+Ask S&OP: Compare the cost and trade-offs of closing the constrained gap via an alternate supplier (alt_total_switch_cost_for_gap, alt_freight_cost_for_gap, alt_lead_time_delta_days) versus plant levers (overtime_cost_for_gap, weekend_shift_cost_for_gap, third_party_3pl_cost_for_gap, backup_plant_transfer_cost_for_gap).
+
+[Active Slice -> Region: West | Channel: General Trade (GT) | Pullback: 25% | Capacity: +15% | Focus: inventory_dos, lifecycle, alternate_supplier, plant_costs]
+
+[Answered via: Gemini]
+
+### 1. Baseline Forecast Constraints vs. Simulated Scenario Outcomes
+
+#### Baseline Forecast Constraints & Financial Summary
+* **Region / Channel**: West / General Trade (GT)
+* **Total Constraint Gap**: 2,265.0 units
+* **Total Revenue at Risk**: $947,853.05
+
+#### Simulated Scenario Outcomes
+* **Promo Pullback Scenario (25% / 0.25)**:
+  * **Promo Pullback Raw Units**: 5,525.0 units
+  * **Units Recovered**: 2,254.0 units
+  * **Revenue Preserved**: $944,250.22
+* **Capacity Shift Scenario (15% / 0.15)**:
+  * **Capacity Shift Raw Units**: 21,635.1 units
+  * **Units Recovered**: 2,265.0 units (100% of constraint gap closed)
+  * **Revenue Recovered**: $947,853.05
+
+---
+
+### 2. Alternate Supplier vs. Plant Levers: Cost & Trade-off Breakdown
+
+Across all top exception SKUs, utilizing **Supplier_D** (Alternate Supplier) yields lower total monetary costs for closing the constraint gap compared to plant overtime, weekend shifts, and 3PL production. However, lead-time impacts vary significantly by SKU.
+
+#### SKU-Level Comparison
+
+1. **SKU_0081 (Carbonated Drinks - 250ml)** | Plant: `Plant_South` | Primary: `Supplier_B` | Alt: `Supplier_D`
+   * **Constraint Gap**: 249.0 units | **Revenue at Risk**: 156,010.95|**PriorityScore**:89.57***AlternateSupplier**:`alttotalswitchcostforgap`=**2,026.28** | `alt_freight_cost_for_gap` = **$1,803.51** | `alt_lead_time_delta_days` = **+4.2 days**
+   * **Plant Levers**:
+     * `overtime_cost_for_gap`: $5,643.59
+     * `weekend_shift_cost_for_gap`: $5,224.64
+     * `third_party_3pl_cost_for_gap`: $6,061.28
+     * `backup_plant_transfer_cost_for_gap` (`Plant_West`): $2,422.02
+
+2. **SKU_0637 (Surface Cleaners - 150ml)** | Plant: `Plant_North` | Primary: `Supplier_D` | Alt: `Supplier_D`
+   * **Constraint Gap**: 221.0 units | **Revenue at Risk**: 105,938.56|**PriorityScore**:68.66***AlternateSupplier**:`alttotalswitchcostforgap`=**1,877.95** | `alt_freight_cost_for_gap` = **$1,652.36** | `alt_lead_time_delta_days` = **+10.1 days**
+   * **Plant Levers**:
+     * `overtime_cost_for_gap`: $5,464.22
+     * `weekend_shift_cost_for_gap`: $5,059.80
+     * `third_party_3pl_cost_for_gap`: $5,869.21
+     * `backup_plant_transfer_cost_for_gap` (`Plant_East`): $2,186.57
+
+3. **SKU_0008 (Iced Teas - 500ml)** | Plant: `Plant_North` | Primary: `Supplier_A` | Alt: `Supplier_D`
+   * **Constraint Gap**: 168.0 units | **Revenue at Risk**: 94,555.44|**PriorityScore**:58.61***AlternateSupplier**:`alttotalswitchcostforgap`=**1,427.58** | `alt_freight_cost_for_gap` = **$1,256.09** | `alt_lead_time_delta_days` = **+7.1 days**
+   * **Plant Levers**:
+     * `overtime_cost_for_gap`: $4,153.80
+     * `weekend_shift_cost_for_gap`: $3,846.36
+     * `third_party_3pl_cost_for_gap`: $4,461.66
+     * `backup_plant_transfer_cost_for_gap` (`Plant_East`): $1,662.19
+
+4. **SKU_0704 (Air Fresheners - 150ml)** | Plant: `Plant_West` | Primary: `Supplier_C` | Alt: `Supplier_D`
+   * **Constraint Gap**: 117.0 units | **Revenue at Risk**: 43,740.45|**PriorityScore**:51.06***AlternateSupplier**:`alttotalswitchcostforgap`=**950.24** | `alt_freight_cost_for_gap` = **$841.75** | `alt_lead_time_delta_days` = **-11.3 days** *(Faster delivery)*
+   * **Plant Levers**:
+     * `overtime_cost_for_gap`: $3,053.70
+     * `weekend_shift_cost_for_gap`: $2,827.60
+     * `third_party_3pl_cost_for_gap`: $3,279.51
+     * `backup_plant_transfer_cost_for_gap` (`Plant_South`): $952.73
+
+5. **SKU_0174 (Juices - 250ml)** | Plant: `Plant_South` | Primary: `Supplier_B` | Alt: `Supplier_D`
+   * **Constraint Gap**: 154.0 units | **Revenue at Risk**: 46,574.22|**PriorityScore**:49.91***AlternateSupplier**:`alttotalswitchcostforgap`=**1,253.20** | `alt_freight_cost_for_gap` = **$1,115.42** | `alt_lead_time_delta_days` = **-2.8 days** *(Faster delivery)*
+   * **Plant Levers**:
+     * `overtime_cost_for_gap`: $3,490.41
+     * `weekend_shift_cost_for_gap`: $3,231.30
+     * `third_party_3pl_cost_for_gap`: $3,748.74
+     * `backup_plant_transfer_cost_for_gap` (`Plant_West`): $1,497.96
+
+6. **SKU_0036 (Iced Teas - 150ml)** | Plant: `Plant_North` | Primary: `Supplier_D` | Alt: `Supplier_D`
+   * **Constraint Gap**: 133.0 units | **Revenue at Risk**: 87,922.31|**PriorityScore**:48.93***AlternateSupplier**:`alttotalswitchcostforgap`=**1,130.17** | `alt_freight_cost_for_gap` = **$994.41** | `alt_lead_time_delta_days` = **+10.1 days**
+   * **Plant Levers**:
+     * `overtime_cost_for_gap`: $3,288.42
+     * `weekend_shift_cost_for_gap`: $3,045.04
+     * `third_party_3pl_cost_for_gap`: $3,532.15
+     * `backup_plant_transfer_cost_for_gap` (`Plant_East`): $1,315.90
+
+7. **SKU_0493 (Shampoos - 250ml)** | Plant: `Plant_East` | Primary: `Supplier_C` | Alt: `Supplier_D`
+   * **Constraint Gap**: 169.0 units | **Revenue at Risk**: 50,715.21|**PriorityScore**:46.88***AlternateSupplier**:`alttotalswitchcostforgap`=**1,385.59** | `alt_freight_cost_for_gap` = **$1,277.32** | `alt_lead_time_delta_days` = **+11.3 days**
+   * **Plant Levers**:
+     * `overtime_cost_for_gap`: $4,061.92
+     * `weekend_shift_cost_for_gap`: $3,761.52
+     * `third_party_3pl_cost_for_gap`: $4,363.58
+     * `backup_plant_transfer_cost_for_gap` (`Plant_North`): $1,644.88
+
+8. **SKU_0725 (Surface Cleaners - 250ml)** | Plant: `Plant_South` | Primary: `Supplier_B` | Alt: `Supplier_D`
+   * **Constraint Gap**: 120.0 units | **Revenue at Risk**: 76,995.60|**PriorityScore**:46.09***AlternateSupplier**:`alttotalswitchcostforgap`=**976.52** | `alt_freight_cost_for_gap` = **$869.16** | `alt_lead_time_delta_days` = **+8.2 days**
+   * **Plant Levers**:
+     * `overtime_cost_for_gap`: $2,719.80
+     * `weekend_shift_cost_for_gap`: $2,517.90
+     * `third_party_3pl_cost_for_gap`: $2,921.10
+     * `backup_plant_transfer_cost_for_gap` (`Plant_West`): $1,167.24
+
+---
+
+### 3. Inventory, Lifecycle, and Plant Metrics
+
+* **SKU_0081**: Lifecycle: `Relaunch` | Segment: `AX` | DOS: 58.59 days | Excess Qty: 30,192 | Obsolete Value: $1,538,744.62 (3,703 units) | `Plant_South` Utilization: 77.14% (47,294.47 / 61,112.93 units)
+* **SKU_0637**: Lifecycle: `Active` | Segment: `AX` | DOS: 75.69 days | Excess Qty: 48,216 | Obsolete Value: $1,372,596.00 (5,345 units) | `Plant_North` Utilization: 75.83% (46,673.07 / 61,835.07 units)
+* **SKU_0008**: Lifecycle: `Active` | Segment: `AX` | DOS: 60.82 days | Excess Qty: 29,388 | Obsolete Value: $924,877.25 (2,855 units) | `Plant_North` Utilization: 75.83% (46,673.07 / 61,835.07 units)
+* **SKU_0704**: Lifecycle: `Active` | Segment: `AZ` | DOS: 82.48 days | Excess Qty: 67,198 | Obsolete Value: $1,938,274.60 (7,622 units) | `Plant_West` Utilization: 77.94% (49,432.67 / 63,392.57 units)
+* **SKU_0174**: Lifecycle: `Active` | Segment: `BY` | DOS: 49.55 days | Excess Qty: 20,210 | Obsolete Value: $676,760.67 (3,251 units) | `Plant_South` Utilization: 77.14% (47,294.47 / 61,112.93 units)
+* **SKU_0036**: Lifecycle: `Active` | Segment: `AX` | DOS: 73.47 days | Excess Qty: 52,167 | Obsolete Value: $2,080,513.62 (5,641 units) | `Plant_North` Utilization: 75.83% (46,673.07 / 61,835.07 units)
+* **SKU_0493**: Lifecycle: `Active` | Segment: `AX` | DOS: 76.03 days | Excess Qty: 69,069 | Obsolete Value: $1,115,096.22 (5,778 units) | `Plant_East` Utilization: 78.25% (50,623.67 / 64,873.67 units)
+* **SKU_0725**: Lifecycle: `Active` | Segment: `AZ` | DOS: 73.96 days | Excess Qty: 47,736 | Obsolete Value: $2,172,991.00 (4,964 units) | `Plant_South` Utilization: 77.14% (47,294.47 / 61,112.93 units)
+
+---
+
+### 4. Data Availability / Schema Notice
+
+* Hourly overtime rates and available overtime hours are **unavailable** in the JSON payload (schema flag `overtime_hours_available_in_schema`: `false`). Only per-unit and total gap cost metrics (`overtime_cost_per_unit` and `overtime_cost_for_gap`) exist in the schema.
+
+---
+
+### 5. Role-Specific Actionable Recommendations
+
+#### Demand Team Actions
+* **Execute 25% Promo Pullback**: For high-risk items in West GT, pulling back promotions by 25% reduces raw promo demand by 5,525.0 units, recovers 2,254.0 constraint gap units, and preserves $944,250.22 in revenue without relying entirely on premium supply options.
+* **Address High DOS & Slow-Moving Stock**: Prioritize liquidation or rebalancing for **SKU_0704** (82.48 DOS, 67,198 excess units, $1,938,274.60 obsolete value) and **SKU_0493** (76.03 DOS, 69,069 excess units).
+
+#### Supply / Plant Team Actions
+* **Primary Sourcing Lever — Supplier_D for Lead-Time Advantages**:
+  * Execute sourcing via **Supplier_D** for **SKU_0704** (saves 11.3 lead-time days at a total switch cost of $950.24 vs. $3,053.70 overtime) and **SKU_0174** (saves 2.8 lead-time days at $1,253.20 switch cost vs. $3,490.41 overtime).
+* **Plant Transfer as Backup for High Lead-Time Delta SKUs**:
+  * Where **Supplier_D** adds significant lead-time delays (+11.3 days on **SKU_0493**; +10.1 days on **SKU_0637** and **SKU_0036**), utilize backup plant transfers instead of overtime. Backup transfer costs (e.g., $1,644.88 for **SKU_0493** at `Plant_North` or 2,186.57for**SKU0637**at`PlantEast`)aresubstantiallycheaperthanplantovertime(4,061.92 and $5,464.22 respectively).
+
+#### Commercial Team Actions
+* **Focus on SKU_0081 (Relaunch)**: Prioritize fulfilling the 249.0 unit gap on **SKU_0081** (`Carbonated Drinks - 250ml`), as it represents the single highest revenue risk at $156,010.95 (Priority Score: 89.57). 
+* **Authorize 15% Capacity Shift**: Confirm allocation for the 15% capacity shift scenario to recover the full 2,265.0 constraint gap units and unlock the complete $947,853.05 revenue at risk.
+------------------------------------------------------------
+
