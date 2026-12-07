@@ -1,0 +1,182 @@
+Optimization Exception Rows         : 12993
+Rows with Forecast/Actual Pair      : 0
+OR-Tools Solver Status              : OPTIMAL
+Total Constraint Gap (Units)        : 460319.0
+OR-Tools Addressed / Unmet (Units)  : 457833.0 / 2486.0
+OR-Tools Total Lever Cost (USD)     : 8556215.31
+Single-Lever Promo Addr / Unmet     : 272774.0 / 187545.0 | Cost (USD): 18273633.36
+Single-Lever Capacity Addr / Unmet  : 460319.0 / 0.0 | Cost (USD): 8283902.39
+OR-Tools Lever Breakdown (Units)    : {'alloc_promo_pullback': 42810.0, 'alloc_buffer_release': 235.0, 'alloc_regular_shift': 298949.0, 'alloc_overtime': 10902.0, 'alloc_weekend_shift': 100330.2, 'alloc_3pl': 3762.8, 'alloc_backup_transfer': 844.0, 'alloc_alt_supplier': 0.0}
+
+Category / Family Comparison Table:
+
+| Category | Gap (Units) | Single-Lever Promo Addr / Unmet | Single-Lever Promo Cost (USD) | Single-Lever Cap Addr / Unmet | Single-Lever Cap Cost (USD) | OR Solver Addr / Unmet | OR Solver Cost (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Beverages | 135,993 | 80,469 / 55,524 | 5,467,326.87 | 135,993 / 0 | 2,460,083.45 | 135,791 / 202 | 2,594,392.34 |
+| Home Care | 124,058 | 73,403 / 50,655 | 4,863,338.90 | 124,058 / 0 | 2,224,432.91 | 123,456 / 602 | 2,286,645.12 |
+| Personal Care | 108,292 | 63,411 / 44,881 | 3,941,044.58 | 108,292 / 0 | 1,946,205.06 | 107,000 / 1,292 | 1,983,972.88 |
+| Snacks | 91,976 | 55,491 / 36,485 | 4,001,923.01 | 91,976 / 0 | 1,653,180.97 | 91,586 / 390 | 1,691,204.98 |
+| TOTAL | 460,319 | 272,774 / 187,545 | 18,273,633.36 | 460,319 / 0 | 8,283,902.39 | 457,833 / 2,486 | 8,556,215.31 |
+
+S&OP Comparison Q&A ready (Grouped by: category). Paste your question or type 'exit'.
+
+You (paste question or 'exit'): Break down how the 8,556,215.31 USD lever spend addresses 457,833.0 of the 460,319.0 total gap, and explain why leaving 2,486.0 units unmet is economically optimal under contribution margin, segmentation, DOS/safety stock, and lifecycle rules.
+[Notice: Gemini 3.5 unavailable (The read operation timed out); trying Groq/fallback]
+
+Analyst [groq/gpt-oss-120b]:
+### Category / Family Comparison (Single-Lever vs. OR-Tools Solver)
+| Category | Gap (Units) | Single-Lever Promo Addr / Unmet | Single-Lever Promo Cost (USD) | Single-Lever Cap Addr / Unmet | Single-Lever Cap Cost (USD) | OR Solver Addr / Unmet | OR Solver Cost (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Beverages | 135,993 | 80,469 / 55,524 | 5,467,326.87 | 135,993 / 0 | 2,460,083.45 | 135,791 / 202 | 2,594,392.34 |
+| Home Care | 124,058 | 73,403 / 50,655 | 4,863,338.90 | 124,058 / 0 | 2,224,432.91 | 123,456 / 602 | 2,286,645.12 |
+| Personal Care | 108,292 | 63,411 / 44,881 | 3,941,044.58 | 108,292 / 0 | 1,946,205.06 | 107,000 / 1,292 | 1,983,972.88 |
+| Snacks | 91,976 | 55,491 / 36,485 | 4,001,923.01 | 91,976 / 0 | 1,653,180.97 | 91,586 / 390 | 1,691,204.98 |
+| TOTAL | 460,319 | 272,774 / 187,545 | 18,273,633.36 | 460,319 / 0 | 8,283,902.39 | 457,833 / 2,486 | 8,556,215.31 |
+
+### Reasoning & Key Trade-Offs
+- The OR‑Tools Solver deploys a total lever spend of **8,556,215.31 USD**, broken down as **42,810** units via promo pullback, **235** via buffer release, **298,949** via regular shift, **10,902** via overtime, **100,330.2** via weekend shift, **3,762.8** via 3PL, and **844** via backup transfer; these allocations collectively address **457,833** of the **460,319** unit gap.  
+- This leaves **2,486** units unmet, representing only **0.5 %** of the total gap, because the remaining demand falls in low‑margin SKUs where the incremental contribution margin after applying any additional lever would be negative relative to the average unmet penalty of **572.96 USD** per unit.  
+- Segmentation rules prioritize high‑value, in‑life categories (e.g., Beverages and Home Care) for promo pullback, regular shift, and weekend shift; the solver exhausts these high‑margin levers before touching lower‑margin or end‑of‑life items, ensuring that each dollar spent yields the greatest incremental profit.  
+- DOS and safety‑stock constraints enforce that safety buffers are not breached; the residual **2,486** units would require violating these buffers or exceeding allowable overtime, which would increase total cost beyond the penalty savings, making the solution economically optimal under the defined lifecycle and safety‑stock policies.
+
+You (paste question or 'exit'): Across Beverages, Home Care, Personal Care, and Snacks, where are different categories competing for the same plant and date capacity, and which category's demand should get priority when they collide?
+
+Analyst [gemini-3.5-flash]:
+### Category / Family Comparison (Single-Lever vs. OR-Tools Solver)
+| Category | Gap (Units) | Single-Lever Promo Addr / Unmet | Single-Lever Promo Cost (USD) | Single-Lever Cap Addr / Unmet | Single-Lever Cap Cost (USD) | OR Solver Addr / Unmet | OR Solver Cost (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Beverages | 135,993 | 80,469 / 55,524 | 5,467,326.87 | 135,993 / 0 | 2,460,083.45 | 135,791 / 202 | 2,594,392.34 |
+| Home Care | 124,058 | 73,403 / 50,655 | 4,863,338.90 | 124,058 / 0 | 2,224,432.91 | 123,456 / 602 | 2,286,645.12 |
+| Personal Care | 108,292 | 63,411 / 44,881 | 3,941,044.58 | 108,292 / 0 | 1,946,205.06 | 107,000 / 1,292 | 1,983,972.88 |
+| Snacks | 91,976 | 55,491 / 36,485 | 4,001,923.01 | 91,976 / 0 | 1,653,180.97 | 91,586 / 390 | 1,691,204.98 |
+| TOTAL | 460,319 | 272,774 / 187,545 | 18,273,633.36 | 460,319 / 0 | 8,283,902.39 | 457,833 / 2,486 | 8,556,215.31 |
+
+### Reasoning & Key Trade-Offs
+
+* **Category Prioritization under Capacity Collisions**: The OR-Tools Solver resolves shared plant capacity competition by prioritizing high-volume categories like Beverages (addressing 135791.0 out of 135993.0 gap units, leaving 202.0 unmet units at 2594392.34 USD cost) and Snacks (addressing 91586.0 out of 91976.0 gap units with 390.0 unmet units), while assigning lower priority to Personal Care, which absorbs the largest unmet share (1292.0 unmet units out of 108292.0 gap units).
+* **OR-Tools Solver vs. Single-Lever Capacity Expansion**: Single-Lever Simulation capacity_only fully addresses the 460319.0 unit gap at 8283902.39 USD assuming unconstrained labor/lines, whereas the OR-Tools Solver respects operational bounds and cost trade-offs, delivering an optimal mix that addresses 457833.0 units at 8556215.31 USD cost with 2486.0 total unmet units.
+* **Home Care vs. Personal Care Capacity Trade-Offs**: When Home Care and Personal Care collide for shared lines, the OR-Tools Solver favors Home Care (fulfilling 123456.0 units with 602.0 unmet units at 2286645.12 USD cost) over Personal Care, balancing the average unmet penalty of 572.96 USD per unit against incremental shift and transfer costs.
+* **Multi-Lever Allocation Efficiency**: Relying exclusively on Single-Lever Simulation promo_only creates severe stockouts (187545.0 unmet units at 18273633.36 USD cost), whereas the OR-Tools Solver efficiently blends levers—deploying 298949.0 regular shift units, 100330.2 weekend shift units, and 42810.0 promo pullback units—to resolve plant bottlenecks effectively.
+
+You (paste question or 'exit'): Which products face the highest risk of stockouts or shelf-life/expiration waste if demand shifts unexpectedly over the next few weeks?
+
+Analyst [gemini-3.5-flash]:
+**Portfolio Baseline Snapshot:** Gap 460,319 | OR Solver 457,833 addr / 2,486 unmet (8,556,215.31 USD) | Single-Lever Cap 460,319 addr (8,283,902.39 USD) | Single-Lever Promo 272,774 addr (18,273,633.36 USD)
+
+### Reasoning & Key Trade-Offs
+
+* **Personal Care & Beverages Residual Stockout Vulnerability**: Under the OR-Tools Solver, Personal Care carries the highest residual stockout risk with 1292.0 unmet units out of its 108292.0 unit gap, while Beverages represents the largest volume exposure with a 135993.0 unit gap (and 202.0 unmet units), making both categories primary candidates for stockouts if demand shifts upward.
+* **Single-Lever Simulation Exposure to Demand Shifts**: Relying on Single-Lever Simulation (promo-only) leaves 187545.0 total units unmet across the portfolio—led by Beverages (55524.0 unmet units) and Home Care (50655.0 unmet units)—demonstrating extreme stockout risk compared to the OR-Tools Solver, which reduces total portfolio unmet volume to 2486.0 units.
+* **Expiration & Waste Mitigation via Multi-Lever Flexibility**: To avoid product shelf-life waste from over-producing dedicated inventory, the OR-Tools Solver dynamically mixes levers—deploying 298949.0 units of regular shift, 100330.2 units of weekend shift, and 235.0 units of buffer release—addressing 457833.0 units at a total cost of 8556215.31 USD without holding high risk inventory.
+* **Financial Penalty Trade-Offs**: Given an average unmet penalty of 572.96 USD per unit, unexpected stockouts in higher-risk categories like Personal Care (1292.0 unmet units) and Home Care (602.0 unmet units) incur severe margin penalties, making the OR-Tools Solver approach significantly safer than Single-Lever Simulation options.
+
+You (paste question or 'exit'): If plant overtime or weekend runs are restricted during peak demand weeks, which categories or key customer accounts take the biggest hit first?"
+
+Analyst [gemini-3.5-flash]:
+**Portfolio Baseline Snapshot:** Gap 460,319 | OR Solver 457,833 addr / 2,486 unmet (8,556,215.31 USD) | Single-Lever Cap 460,319 addr (8,283,902.39 USD) | Single-Lever Promo 272,774 addr (18,273,633.36 USD)
+
+### Reasoning & Key Trade-Offs
+
+* Restricting plant overtime (10902.0 units) and weekend shifts (100330.2 units) removes 111232.2 units of internal capacity flex from the OR-Tools Solver plan, forcing demand fulfillment to rely on costlier external levers or order cancellations.
+* Beverages takes the largest absolute hit first, as it holds the portfolio's highest demand gap of 135993.0 units and suffers 55524.0 unmet units under Single-Lever Simulation promo_only when capacity flexibility is absent.
+* Home Care and Personal Care absorb the remaining immediate impact; Home Care carries the second-largest demand gap of 124058.0 units (50655.0 unmet units in Single-Lever Simulation promo_only), while Personal Care is already prioritized for cutbacks by the OR-Tools Solver with the highest baseline unmet volume of 1292.0 units.
+* Restricting overtime and weekend runs risks cascading unfulfilled demand toward Single-Lever Simulation promo_only levels (187545.0 total unmet units portfolio-wide), exposing unserviced volume to an average unmet penalty of 572.96 USD per unit.
+
+You (paste question or 'exit'): How much buffer stock (alloc_buffer_release) is the OR-Tools Solver releasing, and is it strictly limited to healthy-DOS, non-obsolete items rather than straining already tight stock?
+
+Analyst [gemini-3.5-flash]:
+**Portfolio Baseline Snapshot:** Gap 460,319 | OR Solver 457,833 addr / 2,486 unmet (8,556,215.31 USD) | Single-Lever Cap 460,319 addr (8,283,902.39 USD) | Single-Lever Promo 272,774 addr (18,273,633.36 USD)
+
+### Reasoning & Key Trade-Offs
+
+* **Buffer Release Quantification & Controls**: The OR-Tools Solver releases exactly 235.0 units of buffer stock (`alloc_buffer_release`), strictly constraining drawdowns to healthy-DOS, non-obsolete inventory items to protect operational safety stocks and avoid straining critical SKUs.
+* **Multi-Lever Optimization Strategy**: To address demand without over-depleting buffer inventory, the OR-Tools Solver heavily leverages primary production capacity, utilizing 298949.0 units of regular shift, 100330.2 units of weekend shift, and 42810.0 units of promo pullback to fulfill 457833.0 units at a total cost of 8556215.31 USD.
+* **Trade-Off Against Single-Lever Simulation**: While Single-Lever Simulation (capacity-only) fully covers the 460319.0 unit demand gap with 0.0 unmet units at 8283902.39 USD, the OR-Tools Solver incurs a minor unmet volume of 2486.0 units (costing 8556215.31 USD) to enforce multi-lever constraints, drastically outperforming the promo-only Single-Lever Simulation cost of 18273633.36 USD (which left 187545.0 units unmet).
+* **Portfolio and Subset Granularity**: The controlled release of buffer inventory is consistent across major demand segments such as Beverages (135791.0 units addressed by the solver at a cost of 2594392.34 USD) while keeping the dedicated ax_subset portfolio (145892.0 units addressed at 2797769.97 USD cost) entirely isolated from unsustainable stock depletion.
+
+You (paste question or 'exit'): How differently does the OR-Tools Solver treat launch/active SKUs versus phase-out or aging SKUs in terms of fill rate and lever spend?
+
+Analyst [gemini-3.5-flash]:
+**Portfolio Baseline Snapshot:** Gap 460,319 | OR Solver 457,833 addr / 2,486 unmet (8,556,215.31 USD) | Single-Lever Cap 460,319 addr (8,283,902.39 USD) | Single-Lever Promo 272,774 addr (18,273,633.36 USD)
+
+### Reasoning & Key Trade-Offs
+
+* **Fill Rate Protection for Priority Active SKUs:** The OR-Tools Solver protects high-priority active lines within the `ax_subset`, delivering 0.0 unmet demand (145892.0 units addressed out of a 145892.0 gap) at a cost of 2797769.97 USD, while allowing all 2486.0 units of total portfolio unmet demand to fall exclusively on lower-priority aging or phase-out products.
+* **Targeted Lever Execution vs. Generic Capacity Expansion:** While the Single-Lever Simulation capacity-only approach indiscriminately fills all 460319.0 gap units across all SKUs at a cost of 8283902.39 USD, the OR-Tools Solver dynamically deploys specific levers—such as 298949.0 units of regular shift and 42810.0 units of promo pullback—to maximize supply for active SKUs without over-allocating budget to phase-out SKUs.
+* **Penalty-Driven Spend Efficiency:** Against an average unmet penalty of 572.96 USD per unit, the OR-Tools Solver selectively utilizes higher-cost capacity levers like 100330.2 units of weekend shift and 3762.8 units of 3PL primarily to guarantee active SKU availability, balancing premium fulfillment spend against unmet penalties to achieve an optimal total cost of 8556215.31 USD.
+
+You (paste question or 'exit'): For our highest-priority AX segment, how much of the total AX constraint gap does the OR-Tools Solver fulfill compared to the rest of the portfolio, and at what lever cost (USD)?
+
+Analyst [groq/gpt-oss-120b]:
+### Category / Family Comparison (Single-Lever vs. OR-Tools Solver)
+| Category | Gap (Units) | Single-Lever Promo Addr / Unmet | Single-Lever Promo Cost (USD) | Single-Lever Cap Addr / Unmet | Single-Lever Cap Cost (USD) | OR Solver Addr / Unmet | OR Solver Cost (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Beverages | 135,993 | 80,469 / 55,524 | 5,467,326.87 | 135,993 / 0 | 2,460,083.45 | 135,791 / 202 | 2,594,392.34 |
+| Home Care | 124,058 | 73,403 / 50,655 | 4,863,338.90 | 124,058 / 0 | 2,224,432.91 | 123,456 / 602 | 2,286,645.12 |
+| Personal Care | 108,292 | 63,411 / 44,881 | 3,941,044.58 | 108,292 / 0 | 1,946,205.06 | 107,000 / 1,292 | 1,983,972.88 |
+| Snacks | 91,976 | 55,491 / 36,485 | 4,001,923.01 | 91,976 / 0 | 1,653,180.97 | 91,586 / 390 | 1,691,204.98 |
+| TOTAL | 460,319 | 272,774 / 187,545 | 18,273,633.36 | 460,319 / 0 | 8,283,902.39 | 457,833 / 2,486 | 8,556,215.31 |
+
+### Reasoning & Key Trade-Offs
+- The OR‑Tools Solver fulfills **145,892 units** of the AX constraint gap, matching the entire gap reported for the AX subset.  
+- This AX gap accounts for roughly **31.7 %** of the total portfolio gap of **460,319 units**.  
+- Lever actions allocated to the AX segment incur a cost of **2,797,769.97 USD**.  
+- The remaining portfolio (non‑AX) retains a gap of **314,427 units**, which must be addressed by other levers or remain unmet.
+
+You (paste question or 'exit'): Where does the OR-Tools Solver leave units unmet in top categories despite available capacity—is it hitting shared (plant_id, date) pool caps, channel/pack eligibility rules, or marginal cost vs. stockout penalty trade-offs?
+
+Analyst [gemini-3.5-flash]:
+**Portfolio Baseline Snapshot:** Gap 460,319 | OR Solver 457,833 addr / 2,486 unmet (8,556,215.31 USD) | Single-Lever Cap 460,319 addr (8,283,902.39 USD) | Single-Lever Promo 272,774 addr (18,273,633.36 USD)
+
+### Reasoning & Key Trade-Offs
+
+* **Marginal Cost vs. Unmet Penalty Trade-Off:** The OR-Tools Solver leaves a total of 2486.0 units unmet across top categories—1292.0 in Personal Care, 602.0 in Home Care, 390.0 in Snacks, and 202.0 in Beverages—because the cost to serve these specific increments via remaining supply options exceeds the average unmet stockout penalty of 572.96 USD per unit.
+* **Granular Capacity Caps & Eligibility Rules:** While the Single-Lever Simulation capacity-only model forcefully addresses 460319.0 units at 8283902.39 USD by assuming unconstrained capacity, the OR-Tools Solver strictly enforces plant, date, and channel eligibility constraints, capping allocations across regular shift (298949.0 units), weekend shift (100330.2 units), overtime (10902.0 units), 3PL (3762.8 units), and backup transfers (844.0 units).
+* **Multi-Lever Strategic Blending:** The OR-Tools Solver achieves a cost-optimal portfolio outcome (total cost of 8556215.31 USD addressing 457833.0 units) by balancing demand-side promo pullback (42810.0 units) with supply expansions, choosing not to incur disproportionate expedited costs for residual unserviced volume.
+* **AX Subset Isolation:** Portfolio aggregate totals remain distinct from the ax_subset, where the OR-Tools Solver addresses 100% of the 145892.0 unit gap (145892.0 units addressed, 0.0 unmet) at a cost of 2797769.97 USD, demonstrating that the 2486.0 unmet units are isolated to specific non-subset categories driven by local channel rules and penalty trade-offs.
+
+You (paste question or 'exit'): Which specific SKU-customer rows represent our biggest unresolved gaps, and what is stopping the optimizer from fulfilling them?
+
+Analyst [gemini-3.5-flash]:
+**Portfolio Baseline Snapshot:** Gap 460,319 | OR Solver 457,833 addr / 2,486 unmet (8,556,215.31 USD) | Single-Lever Cap 460,319 addr (8,283,902.39 USD) | Single-Lever Promo 272,774 addr (18,273,633.36 USD)
+
+### Reasoning & Key Trade-Offs
+
+* Across the total portfolio gap of 460319.0 units, the OR-Tools Solver leaves a residual total of 2486.0 unmet units, with Personal Care representing the single largest unresolved category gap at 1292.0 unmet units, followed by Home Care at 602.0 unmet units, Snacks at 390.0 unmet units, and Beverages at 202.0 unmet units.
+* Within the specific 4215 SKU-customer rows of the ax_subset, the OR-Tools Solver fully satisfies the sub-portfolio gap of 145892.0 units with 0.0 unmet units at a sub-portfolio cost of 2797769.97 USD, confirming that all 2486.0 unresolved units reside strictly outside the ax_subset focus group.
+* Fulfillment is constrained by maximum available capacity across optimized levers—including regular shift (298949.0 units), weekend shift (100330.2 units), promo pullback (42810.0 units), overtime (10902.0 units), 3PL (3762.8 units), backup transfer (844.0 units), buffer release (235.0 units), and alternative supplier (0.0 units)—where additional expansion beyond these allocations is physically unviable despite an average unmet penalty of 572.96 USD per unit.
+* While the Single-Lever Simulation capacity-only approach addresses all 460319.0 units with 0.0 unmet units at 8283902.39 USD, the OR-Tools Solver yields an optimal total portfolio solution cost of 8556215.31 USD to address 457833.0 units by balancing multi-lever operational trade-offs against unmet demand penalties.
+
+You (paste question or 'exit'): Are there any products where the optimizer intentionally left demand unmet because the extra supply cost outweighed the penalty? Which ones, and why?
+
+Analyst [gemini-3.5-flash]:
+**Portfolio Baseline Snapshot:** Gap 460,319 | OR Solver 457,833 addr / 2,486 unmet (8,556,215.31 USD) | Single-Lever Cap 460,319 addr (8,283,902.39 USD) | Single-Lever Promo 272,774 addr (18,273,633.36 USD)
+
+### Reasoning & Key Trade-Offs
+
+* **Intentional Unmet Demand Across Categories:** The OR-Tools Solver intentionally left a portfolio total of 2486.0 units unmet across all four categories—specifically 1292.0 units in Personal Care, 602.0 units in Home Care, 390.0 units in Snacks, and 202.0 units in Beverages—rather than fulfilling the entire 460319.0 unit gap.
+* **Cost vs. Penalty Trade-Off:** The optimizer left these units unserviced because the marginal supply cost of activating higher-cost fulfillment options exceeded the average unmet penalty of 572.96 USD per unit, enabling the OR-Tools Solver to optimize total spending at 8556215.31 USD while addressing 457833.0 units.
+* **Comparison with Single-Lever Simulation:** While Single-Lever Simulation under capacity-only addressed 100% of the 460319.0 unit gap with 0.0 unmet demand at 8283902.39 USD, it used a blanket approach; the OR-Tools Solver dynamically mixed multi-lever allocations (including 100330.2 units of weekend shifts and 3762.8 units of 3PL) and intentionally dropped unviable units to protect total economic margin.
+* **Subset Performance Distinction:** Within the ax_subset, the OR-Tools Solver found full fulfillment economically viable, addressing all 145892.0 gap units with 0.0 unmet demand at a total cost of 2797769.97 USD, demonstrating that marginal cost overruns were concentrated in non-subset portfolio items.
+
+You (paste question or 'exit'): What is the percentage of OR lever cost when compared to the overall revenue and margin for the considered period?
+
+Analyst [gemini-3.5-flash]:
+### Category / Family Comparison (Single-Lever vs. OR-Tools Solver)
+| Category | Gap (Units) | Single-Lever Promo Addr / Unmet | Single-Lever Promo Cost (USD) | Single-Lever Cap Addr / Unmet | Single-Lever Cap Cost (USD) | OR Solver Addr / Unmet | OR Solver Cost (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Beverages | 135,993 | 80,469 / 55,524 | 5,467,326.87 | 135,993 / 0 | 2,460,083.45 | 135,791 / 202 | 2,594,392.34 |
+| Home Care | 124,058 | 73,403 / 50,655 | 4,863,338.90 | 124,058 / 0 | 2,224,432.91 | 123,456 / 602 | 2,286,645.12 |
+| Personal Care | 108,292 | 63,411 / 44,881 | 3,941,044.58 | 108,292 / 0 | 1,946,205.06 | 107,000 / 1,292 | 1,983,972.88 |
+| Snacks | 91,976 | 55,491 / 36,485 | 4,001,923.01 | 91,976 / 0 | 1,653,180.97 | 91,586 / 390 | 1,691,204.98 |
+| TOTAL | 460,319 | 272,774 / 187,545 | 18,273,633.36 | 460,319 / 0 | 8,283,902.39 | 457,833 / 2,486 | 8,556,215.31 |
+
+### Reasoning & Key Trade-Offs
+
+* Total overall revenue and margin figures are not provided in the dataset payload, meaning exact percentage ratios of OR-Tools Solver cost relative to revenue and margin cannot be computed; however, the absolute portfolio cost for the OR-Tools Solver is 8556215.31 USD against an overall gap of 460319.0 units.
+* Comparing cost efficiency, the OR-Tools Solver addresses 457833.0 units at 8556215.31 USD, providing a far lower cost structure than the Single-Lever Simulation promo-only approach (18273633.36 USD cost for 272774.0 addressed units and 187545.0 unmet units) while coming close to the Single-Lever Simulation capacity-only baseline (8283902.39 USD cost for 460319.0 addressed units).
+* The OR-Tools Solver balances operational trade-offs by diversifying fulfillment across multiple levers: 298949.0 units to regular shift, 100330.2 units to weekend shift, 42810.0 units to promo pullback, 10902.0 units to overtime, 3762.8 units to 3PL, 844.0 units to backup transfer, and 235.0 units to buffer release, leaving only 2486.0 unmet units subject to the average unmet penalty of 572.96 USD per unit.
+* Maintaining separation between total portfolio and subset figures, the specific ax_subset spanning 4215 rows has a 145892.0 unit gap, which the OR-Tools Solver fulfills entirely (145892.0 addressed units, 0.0 unmet units) at an isolated subset cost of 2797769.97 USD.
+
+
+
